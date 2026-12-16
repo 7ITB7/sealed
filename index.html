@@ -3,171 +3,267 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c231d">
-<title>Sealed</title>
+<meta name="theme-color" content="#0a0b0d">
+<title>Sealed: the unread archive</title>
+<meta name="description" content="Search seized letters, sailors' logbooks and unsolved ciphers from eight archives at once, and be the first to read pages nobody has typed up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a hushed reading room at night; investigative, plain-spoken, never gimmicky
-   IDEA: the dead-letter sorting table: every archive is a mail sack with its own wax seal
-   PICTURE: a folded letter packet sealed in wax that cracks open when you search
-   COLOUR+TYPE: bottle-green baize, laid-paper white, one bright wax per archive; IM Fell English over Work Sans
-   LAYOUT: seal and search first, results laid out like letters on the table, tab bar in thumb reach */
-:root{color-scheme:dark;--bg:#0c231d;--bg2:#113029;--bg3:#173c33;--line:rgba(232,240,232,.11);--ink:#ecf1ea;--mute:#a3b8ad;--paper:#eef0e8;--paperInk:#1e2a26;--wax:#d93a2f;--focus:#ffd76a;
---fell:"IM Fell English",Georgia,"Times New Roman",serif;--sans:"Work Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+/* SEALED v2 — "midnight reading room"
+   ink-black room, ivory paper, one wax red, one gold. Instrument Serif headlines, Geist interface, Newsreader for the letters.
+   AI parts glow faintly gold so you always know when a machine is talking. */
+:root{color-scheme:dark;
+--bg:#0a0b0d;--bg2:#111316;--bg3:#181b1f;--glass:rgba(255,255,255,.035);--glass2:rgba(255,255,255,.06);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+--ink:#f3efe7;--mute:#9b968d;--dim:#6d6962;--paper:#f5f0e5;--paper2:#ebe4d4;--paperInk:#221e19;--paperMute:#6e6558;--paperLine:rgba(60,45,25,.12);
+--wax:#e0442f;--waxDeep:#8d1a10;--gold:#e9c37b;--focus:#ffd479;
+--display:"Instrument Serif",Georgia,"Times New Roman",serif;--sans:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--read:"Newsreader",Georgia,"Times New Roman",serif;
+--r:18px;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(120% 80% at 50% -10%,#1b4a3e 0,transparent 60%),repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 2px,transparent 2px 5px)}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 var(--sans);overflow-x:clip;padding-bottom:calc(104px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv11"}
+.room{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.room::before{content:"";position:absolute;inset:-20%;background:radial-gradient(40% 35% at 18% 8%,rgba(160,38,22,.32),transparent 70%),radial-gradient(45% 40% at 92% 30%,rgba(28,74,70,.30),transparent 70%),radial-gradient(50% 40% at 50% 110%,rgba(233,195,123,.10),transparent 70%);filter:blur(10px)}
+.room::after{content:"";position:absolute;inset:0;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 a{color:inherit}
-button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
-.wrap{position:relative;max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:8px}
+::selection{background:rgba(233,195,123,.35)}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 max(4.5vw,16px)}
+/* header + tabs */
 header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(14px + env(safe-area-inset-top)) 0 6px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.brand b{font:400 30px/1 var(--fell);letter-spacing:.02em}
-.brand small{color:var(--mute);font-size:13px}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:rgba(9,27,22,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-nav.tabs button{background:none;border:0;min-height:52px;border-radius:12px;color:var(--mute);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-nav.tabs button svg{width:22px;height:22px}
-nav.tabs button[aria-selected=true]{color:var(--ink);background:var(--bg3)}
-nav.tabs .count{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--wax);color:#fff;font-size:11px;line-height:18px}
-@media(min-width:900px){body{padding-bottom:40px}nav.tabs{position:static;display:flex;gap:4px;background:none;border:0;padding:0;backdrop-filter:none}nav.tabs button{flex-direction:row;min-height:44px;padding:0 16px;font-size:14px}}
-.view{display:none}.view.on{display:block}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none}
+.brand b{font:400 29px/1 var(--display);letter-spacing:-.01em}
+.brand small{display:block;color:var(--mute);font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin-top:3px}
+nav.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:rgba(18,20,23,.82);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line2);border-radius:22px;padding:5px;box-shadow:0 18px 40px -12px rgba(0,0,0,.8)}
+nav.tabs button{background:none;border:0;min-height:54px;border-radius:17px;color:var(--mute);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:background .25s,color .25s;letter-spacing:.01em}
+nav.tabs button svg{width:21px;height:21px}
+nav.tabs button[aria-selected=true]{color:var(--ink);background:var(--glass2)}
+nav.tabs button[aria-selected=true] svg{color:var(--gold)}
+nav.tabs .count{display:inline-block;min-width:16px;padding:0 4px;border-radius:8px;background:var(--wax);color:#fff;font-size:10px;line-height:16px;margin-left:3px}
+@media(min-width:900px){body{padding-bottom:48px}nav.tabs{position:static;display:flex;gap:2px;border-radius:16px;padding:4px;box-shadow:none;background:var(--glass)}nav.tabs button{flex-direction:row;min-height:40px;padding:0 14px;font-size:13.5px;gap:7px;border-radius:12px}nav.tabs button svg{width:17px;height:17px}}
+.view{display:none;animation:rise .45s var(--ease) both}.view.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* buttons */
+.btn{min-height:46px;border-radius:13px;border:1px solid var(--line2);background:var(--glass2);padding:0 16px;font-weight:600;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .15s,background .2s,border-color .2s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,#ef5a43,var(--wax) 55%,#c2311e);border-color:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 20px -10px rgba(224,68,47,.9)}
+.btn.small{min-height:38px;padding:0 12px;font-size:13.5px;border-radius:11px}
+.btn.ai{position:relative;border-color:transparent;background:linear-gradient(var(--bg3),var(--bg3)) padding-box,linear-gradient(120deg,var(--gold),#d9734f 45%,#8fb3ff) border-box;border:1px solid transparent;color:var(--ink)}
+.btn.ai .spark{color:var(--gold)}
+.paper .btn,.sheet .btn{background:#e7e0d0;border-color:rgba(60,45,25,.14);color:var(--paperInk)}
+.paper .btn.ai,.sheet .btn.ai{background:linear-gradient(#221e19,#221e19) padding-box,linear-gradient(120deg,var(--gold),#d9734f 45%,#8fb3ff) border-box;color:#f6efe2;border:1px solid transparent}
+.sheet .btn.primary{background:linear-gradient(180deg,#ef5a43,var(--wax) 55%,#c2311e);color:#fff;border-color:transparent}
+.btn.saved{background:var(--paperInk)!important;color:var(--paper)!important}
 /* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 0 4px;text-align:center}
-.hero h1{font:400 clamp(32px,6vw,50px)/1.05 var(--fell);margin:6px 0 0;text-wrap:balance}
-.hero p.lede{margin:6px auto 0;max-width:620px;color:var(--mute);font-size:16px;text-wrap:balance}
-.packet{width:min(100%,420px);height:auto;margin:0 auto;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.packet .half{transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-box:fill-box}
+.hero{display:grid;gap:6px;padding:18px 0 4px;text-align:center;justify-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--glass);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--wax);box-shadow:0 0 10px var(--wax)}
+.hero h1{font:400 clamp(42px,9.4vw,96px)/.95 var(--display);letter-spacing:-.025em;margin:14px 0 0;text-wrap:balance;max-width:14ch}
+.hero h1 em{color:var(--gold);font-style:italic}
+.hero p.lede{margin:14px auto 0;max-width:560px;color:var(--mute);font-size:16px;text-wrap:balance}
+.packet{width:min(78%,320px);height:auto;margin:6px auto -6px;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 30px 30px rgba(0,0,0,.55));animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px) rotate(-.6deg)}}
+.packet .half{transition:transform .7s var(--ease);transform-box:fill-box}
 .packet .hl{transform-origin:100% 100%}.packet .hr{transform-origin:0% 100%}
 .packet.open .hl{transform:rotate(-14deg) translate(-6px,-3px)}
 .packet.open .hr{transform:rotate(13deg) translate(6px,-2px)}
 .packet .crack{opacity:0;transition:opacity .3s}.packet.open .crack{opacity:1}
-@media(prefers-reduced-motion:reduce){.packet .half{transition:none}}
-form.search{position:relative;display:flex;gap:8px;max-width:720px;margin:14px auto 0;width:100%}
-form.search input{flex:1;min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--paperInk);padding:0 16px;font-size:17px}
-form.search input::placeholder{color:#67756f}
-.btn{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg3);padding:0 16px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
-.btn.primary{background:var(--wax);border-color:transparent;color:#fff}
-.btn.small{min-height:40px;padding:0 12px;font-size:14px}
-form.search .btn{min-height:54px;padding:0 20px}
-.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:14px auto 0;color:var(--mute);font-size:13px}
-.stats b{color:var(--ink);font-weight:600}
+@media(prefers-reduced-motion:reduce){.packet,.view{animation:none}.packet .half{transition:none}}
+form.search{position:relative;display:flex;gap:6px;max-width:700px;margin:24px auto 0;width:100%;padding:6px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--line2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 50px -20px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06)}
+form.search:focus-within{border-color:rgba(233,195,123,.5)}
+form.search input{flex:1;min-height:52px;border-radius:15px;border:0;background:transparent;color:var(--ink);padding:0 14px 0 42px;font-size:17px;outline:none}
+form.search .mag{position:absolute;left:20px;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--mute);pointer-events:none}
+form.search input::placeholder{color:var(--dim)}
+form.search .btn{min-height:52px;padding:0 22px;border-radius:15px}
+.asklink{margin-top:12px;font-size:13.5px;color:var(--mute)}
+.asklink button{background:none;border:0;padding:6px 4px;color:var(--gold);font-weight:600}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:16px auto 0;color:var(--mute);font-size:13px}
+.stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px auto 0;max-width:900px}
-.chip{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);padding:0 14px;font-size:14px;display:inline-flex;align-items:center;gap:8px}
-.chip .dot{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:inset -2px -2px 0 rgba(0,0,0,.25)}
+.chip{min-height:40px;border-radius:999px;border:1px solid var(--line2);background:var(--glass);padding:0 14px;font-size:13.5px;display:inline-flex;align-items:center;gap:8px;transition:background .2s,border-color .2s}
+.chip:hover{background:var(--glass2)}
+.chip .dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
 .chip[aria-pressed=false]{opacity:.45}.chip[aria-pressed=false] .dot{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
-.srcbar{margin-top:18px}
-.srcbar summary{list-style:none;cursor:pointer;text-align:center;color:var(--mute);font-size:14px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px}
+.srcbar{margin-top:14px}
+.srcbar summary{list-style:none;cursor:pointer;text-align:center;color:var(--mute);font-size:13.5px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px}
 .srcbar summary::-webkit-details-marker{display:none}
 .srcbar summary b{color:var(--ink)}
 /* results */
-#results{margin-top:20px;display:grid;gap:22px}
-.sec{border-top:1px solid var(--line);padding-top:14px}
+#results{margin-top:22px;display:grid;gap:26px}
+.sec{border-top:1px solid var(--line);padding-top:18px}
 .sechead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.seal{flex:none;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 70%,#fff) 0,var(--c) 45%,color-mix(in srgb,var(--c) 70%,#000) 100%);box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 0 0 3px rgba(0,0,0,.12);display:grid;place-items:center;color:rgba(0,0,0,.55);font:400 17px/1 var(--fell)}
-.sechead h2{margin:0;font:400 23px/1.15 var(--fell)}
+.seal{flex:none;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 65%,#fff) 0,var(--c) 45%,color-mix(in srgb,var(--c) 60%,#000) 100%);box-shadow:0 3px 0 rgba(0,0,0,.4),inset 0 0 0 3px rgba(0,0,0,.14),0 0 22px -6px var(--c);display:grid;place-items:center;color:rgba(0,0,0,.55);font:400 17px/1 var(--display)}
+.sechead h2{margin:0;font:400 27px/1.1 var(--display);letter-spacing:-.01em}
 .sechead .sub{flex-basis:100%;color:var(--mute);font-size:13px;margin-top:-4px;padding-left:46px}
-.sechead .n{margin-left:auto;color:var(--mute);font-size:14px;white-space:nowrap}
+.sechead .n{margin-left:auto;color:var(--mute);font-size:13.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sechead .n b{color:var(--ink)}
 .note{margin:8px 0 0 46px;font-size:13px;color:var(--mute)}
 .note b{color:var(--ink);font-weight:600}
-.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
+.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
 @media(min-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.card{position:relative;display:grid;align-content:start;grid-template-columns:minmax(0,1fr) auto;gap:12px;background:var(--paper);color:var(--paperInk);border-radius:12px;padding:14px 14px 12px 16px;box-shadow:0 1px 0 rgba(0,0,0,.25),0 8px 18px -12px rgba(0,0,0,.7)}
-.card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 3px 3px 0;background:var(--c)}
-.card h3{margin:0;font:400 19px/1.25 var(--fell);overflow-wrap:anywhere}
-.card .meta{margin:3px 0 0;font-size:13px;color:#53615b}
-.card .snip{margin:8px 0 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
-.card mark{background:color-mix(in srgb,var(--c) 30%,#fff);color:inherit;border-radius:3px;padding:0 2px}
-.card img.th{width:76px;height:96px;object-fit:cover;border-radius:6px;background:#d9ddd2}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.tag{font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:#dfe4d9;color:#33413b}
+.card{position:relative;display:grid;align-content:start;grid-template-columns:minmax(0,1fr) auto;gap:12px;background:linear-gradient(180deg,var(--paper),var(--paper2));color:var(--paperInk);border-radius:var(--r);padding:16px 16px 14px 18px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 1px 2px rgba(0,0,0,.4),0 18px 34px -22px rgba(0,0,0,.95);transition:transform .25s var(--ease)}
+.card::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:var(--c)}
+.card.flash{animation:flash 1.6s var(--ease)}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--gold),0 18px 34px -22px #000}100%{box-shadow:0 1px 2px rgba(0,0,0,.4)}}
+.card h3{margin:0;font:400 21px/1.2 var(--display);overflow-wrap:anywhere}
+.card .meta{margin:4px 0 0;font-size:12.5px;color:var(--paperMute)}
+.card .snip{margin:9px 0 0;font:400 15.5px/1.55 var(--read);overflow-wrap:anywhere}
+.card mark,.sheet mark{background:color-mix(in srgb,var(--c,#e9c37b) 28%,#fff3d6);color:inherit;border-radius:3px;padding:0 2px}
+.card img.th{width:74px;height:96px;object-fit:cover;border-radius:8px;background:#ddd5c4;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.card .cite{position:absolute;top:-8px;right:12px;font:600 11px/1 var(--sans);background:var(--gold);color:#2a2014;border-radius:999px;padding:5px 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tag{font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 9px;background:rgba(60,45,25,.08);color:#4a4033}
 .tag.hot{background:var(--c);color:#fff}
 .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
-.acts .btn{background:#e2e6dc;border-color:#cfd5c8;color:var(--paperInk);min-height:42px;font-size:14px}
-.acts .btn.saved{background:var(--paperInk);color:var(--paper)}
-.more{margin:12px 0 0 46px}
-.state{display:flex;align-items:center;gap:10px;margin:12px 0 0 46px;color:var(--mute);font-size:14px}
-.spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--c);animation:sp 1s linear infinite}
+.acts .btn{background:#e7e0d0;border-color:rgba(60,45,25,.14);color:var(--paperInk);min-height:40px;font-size:13.5px}
+.more{margin:14px 0 0 46px}
+.state{display:flex;align-items:center;gap:10px;margin:14px 0 0 46px;color:var(--mute);font-size:13.5px}
+.spin{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--line2);border-top-color:var(--c,var(--gold));animation:sp .9s linear infinite;flex:none}
 @keyframes sp{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
-.empty{max-width:720px;margin:26px auto 0;text-align:center;color:var(--mute)}
-.empty h2{font:400 26px/1.2 var(--fell);color:var(--ink);margin:0 0 6px}
-/* sheet */
-.scrim{position:fixed;inset:0;z-index:50;background:rgba(3,12,9,.72);display:none}
-.scrim.on{display:block}
-.sheet{position:fixed;z-index:51;left:0;right:0;bottom:0;max-height:92vh;display:none;flex-direction:column;background:var(--paper);color:var(--paperInk);border-radius:18px 18px 0 0;box-shadow:0 -20px 40px rgba(0,0,0,.5)}
-.sheet.on{display:flex}
-@media(min-width:900px){.sheet{left:50%;right:auto;bottom:4vh;width:min(820px,92vw);transform:translateX(-50%);border-radius:18px;max-height:90vh}}
-.sheet .bar{display:flex;align-items:flex-start;gap:12px;padding:16px 16px 10px;border-bottom:1px solid #d5dacf}
-.sheet .bar h2{margin:0;font:400 23px/1.2 var(--fell);flex:1;overflow-wrap:anywhere}
-.sheet .bar .meta{font-size:13px;color:#53615b;margin-top:4px}
-.x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#e0e5da;color:var(--paperInk);font-size:22px;line-height:1}
-.sheet .body{overflow:auto;padding:14px 18px 18px;-webkit-overflow-scrolling:touch}
-.sheet .ctx{font-size:14px;color:#3e4b45;background:#e3e8dd;border-radius:10px;padding:10px 12px;margin:0 0 14px}
-.sheet .text{font:400 19px/1.6 var(--fell);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
-.sheet .text mark{background:#f4d9a8;color:inherit}
-.sheet .foot{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #d5dacf}
-.sheet .foot .btn{background:#e2e6dc;border-color:#cfd5c8;color:var(--paperInk)}
-.sheet .foot .btn.primary{background:var(--wax);color:#fff;border-color:transparent}
-.sheet .foot .sp{flex:1}
-dl.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0 0 12px;font-size:15px}
-dl.kv dt{color:#53615b}dl.kv dd{margin:0;overflow-wrap:anywhere}
-/* fab */
-.fab{position:fixed;z-index:31;right:max(16px,env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));min-height:56px;border-radius:999px;border:0;padding:0 18px 0 10px;background:var(--wax);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 24px -8px rgba(0,0,0,.8)}
-.fab .s{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7d 0,#c8261c 55%,#7d130d 100%);display:grid;place-items:center;font:400 20px/1 var(--fell);color:rgba(0,0,0,.45)}
-@media(min-width:900px){.fab{bottom:28px}}
-/* case + archives */
-.page{padding:12px 0 30px}
-.page h1{font:400 clamp(30px,5vw,44px)/1.08 var(--fell);margin:8px 0 6px;text-wrap:balance}
-.page p.lede{color:var(--mute);margin:0 0 16px;max-width:680px}
-.caserow{background:var(--paper);color:var(--paperInk);border-radius:12px;padding:14px 16px;margin-bottom:10px;position:relative}
-.caserow::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 3px 3px 0;background:var(--c)}
-.caserow h3{margin:0;font:400 19px/1.25 var(--fell)}
-.caserow textarea{width:100%;min-height:70px;margin-top:10px;border-radius:10px;border:1px solid #cfd5c8;background:#fff;color:var(--paperInk);padding:10px;font-size:16px;resize:vertical}
-.grp{margin:26px 0 8px;font:400 24px/1.2 var(--fell)}
+.empty{max-width:720px;margin:30px auto 0;text-align:center;color:var(--mute)}
+.empty h2{font:400 30px/1.15 var(--display);color:var(--ink);margin:0 0 6px}
+.nomatch{margin:4px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:13.5px}.nomatch b{color:var(--ink);font-weight:600}
+.hero.compact{padding-top:0}.hero.compact .packet{width:110px;animation:none;margin-bottom:-14px}.hero.compact h1,.hero.compact .lede,.hero.compact .stats,.hero.compact .eyebrow{display:none}
+/* pages */
+.page{padding:14px 0 30px}
+.page>h1,.page .h1{font:400 clamp(40px,7vw,68px)/1 var(--display);letter-spacing:-.02em;margin:10px 0 8px;text-wrap:balance}
+.page>h1 em{color:var(--gold)}
+.page p.lede{color:var(--mute);margin:0 0 20px;max-width:640px;font-size:15.5px}
+.panel{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:16px}
+.panel h2{margin:0 0 4px;font:400 28px/1.1 var(--display)}
+.panel>p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.panel textarea{width:100%;min-height:92px;border-radius:14px;border:1px solid var(--line2);background:rgba(0,0,0,.25);padding:12px 14px;font-size:16px;resize:vertical;color:var(--ink)}
+.panel textarea:focus{outline:none;border-color:rgba(233,195,123,.5)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.row .grow{flex:1}
+.hint{font-size:12.5px;color:var(--dim)}
+.grp{margin:30px 0 8px;font:400 30px/1.15 var(--display)}
 .grp+p{margin:0 0 12px;color:var(--mute);font-size:14px}
+/* AI output */
+.oracle{position:relative;border-radius:22px;padding:18px;margin:14px 0;background:linear-gradient(180deg,rgba(233,195,123,.06),rgba(255,255,255,.02));border:1px solid rgba(233,195,123,.22);overflow:hidden}
+.oracle::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:conic-gradient(from var(--a,0deg),transparent 0 70%,var(--gold) 80%,#d9734f 88%,transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;pointer-events:none}
+.oracle.busy::before{opacity:1;animation:orbit 2.4s linear infinite}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes orbit{to{--a:360deg}}
+@media(prefers-reduced-motion:reduce){.oracle.busy::before{animation:none;opacity:.6}}
+.oracle .lbl{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:8px}
+.oracle h3{margin:0 0 8px;font:400 26px/1.15 var(--display)}
+.oracle h4{margin:16px 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.oracle p{margin:0 0 10px}
+.oracle ul{margin:0;padding-left:18px}.oracle li{margin:0 0 7px}
+.oracle .q{display:block;font:italic 400 15px/1.5 var(--read);color:#cfc6b6;margin-top:3px}
+.oracle a.c{display:inline-block;min-width:22px;padding:0 5px;margin:0 1px;border-radius:6px;background:rgba(233,195,123,.16);color:var(--gold);font-size:12px;font-weight:700;text-decoration:none;text-align:center;line-height:20px;vertical-align:1px}
+.oracle .warn{font-size:12.5px;color:var(--dim);margin-top:10px}
+.oracle .steps{display:grid;gap:6px;font-size:13.5px;color:var(--mute)}
+.oracle .steps div{display:flex;gap:8px;align-items:center}
+.oracle .steps .ok{color:var(--gold)}
+.shimmer{height:12px;border-radius:6px;margin:9px 0;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(233,195,123,.14),rgba(255,255,255,.04));background-size:200% 100%;animation:sh 1.4s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.vs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:8px 0 14px}
+@media(min-width:700px){.vs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vs>div{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:12px}
+.vs b{display:block;font-size:13px}.vs .who{color:var(--gold)}
+.vs .pg{font-size:12px;color:var(--mute)}
+.xrow{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.xrow h5{margin:0;font:400 21px/1.2 var(--display)}
+.xrow .why{font-size:13.5px;color:var(--mute)}
+.locked{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;border:1px dashed rgba(233,195,123,.35);background:rgba(233,195,123,.05);font-size:14px;color:#ddd3c0;margin:10px 0}
+.locked .spark{color:var(--gold);font-size:18px;line-height:1}
+/* ships list */
+.ships{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media(min-width:760px){.ships{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ship{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-height:64px}
+.ship:hover{border-color:var(--line2)}
+.ship b{font:400 19px/1.2 var(--display);display:block}
+.ship small{color:var(--mute);font-size:12.5px}
+.ship .go{font-size:12.5px;color:var(--gold);font-weight:600}
+/* first reader */
+.reader{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:900px){.reader{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.plate{position:relative;border-radius:18px;overflow:hidden;background:#15130f;border:1px solid var(--line);min-height:240px;display:grid;place-items:center}
+.plate img{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;cursor:zoom-in}
+.plate .cap{position:absolute;left:10px;bottom:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;pointer-events:none}
+.plate .cap span{pointer-events:auto;background:rgba(10,11,13,.75);backdrop-filter:blur(8px);border:1px solid var(--line2);border-radius:999px;padding:5px 10px;font-size:12px}
+.transcript{font:400 18px/1.65 var(--read);white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#f1e9da}
+.readings{display:grid;gap:10px}
+.rd{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left}
+.rd img,.rd .ph{width:56px;height:72px;border-radius:8px;object-fit:cover;background:#26221c}
+.rd b{font:400 19px/1.2 var(--display);display:block}
+.rd small{color:var(--mute);font-size:12.5px}
+.rd p{margin:6px 0 0;font:400 14.5px/1.5 var(--read);color:#d8d0c1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* sheet */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(4,5,6,.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none}
+.scrim.on{display:block}
+.sheet{position:fixed;z-index:51;left:0;right:0;bottom:0;max-height:93vh;display:none;flex-direction:column;background:var(--paper);color:var(--paperInk);border-radius:24px 24px 0 0;box-shadow:0 -24px 60px rgba(0,0,0,.6)}
+.sheet.on{display:flex;animation:up .4s var(--ease)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(min-width:900px){.sheet{left:50%;right:auto;bottom:4vh;width:min(860px,92vw);transform:translateX(-50%);border-radius:24px;max-height:90vh}.sheet.on{animation:none}}
+.sheet .bar{display:flex;align-items:flex-start;gap:12px;padding:18px 18px 12px;border-bottom:1px solid var(--paperLine)}
+.sheet .bar h2{margin:0;font:400 27px/1.15 var(--display);flex:1;overflow-wrap:anywhere}
+.sheet .bar .meta{font-size:12.5px;color:var(--paperMute);margin-top:4px}
+.x{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:rgba(60,45,25,.09);color:var(--paperInk);font-size:22px;line-height:1}
+.sheet .body{overflow:auto;padding:16px 20px 20px;-webkit-overflow-scrolling:touch}
+.sheet .ctx{font-size:14px;color:#4b4236;background:rgba(60,45,25,.06);border-radius:12px;padding:11px 13px;margin:0 0 14px}
+.sheet .text{font:400 19px/1.65 var(--read);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.sheet .oracle{background:#1b1814;color:var(--ink);border-color:rgba(233,195,123,.3)}
+.sheet .locked{background:#1b1814;color:#ddd3c0;border:1px solid rgba(233,195,123,.3)}
+.sheet .foot{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--paperLine)}
+.sheet .foot .sp{flex:1}
+dl.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0 0 12px;font-size:14.5px}
+dl.kv dt{color:var(--paperMute)}dl.kv dd{margin:0;overflow-wrap:anywhere}
+.oracle dl.kv dt{color:var(--mute)}
+/* fab */
+.fab{position:fixed;z-index:31;right:max(16px,env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));min-height:54px;border-radius:999px;border:1px solid rgba(255,255,255,.14);padding:0 18px 0 8px;background:linear-gradient(180deg,#ef5a43,var(--wax) 60%,#bd2f1c);color:#fff;font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 14px 30px -10px rgba(224,68,47,.75)}
+.fab .s{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7d 0,#c8261c 55%,#7d130d 100%);display:grid;place-items:center;font:400 20px/1 var(--display);color:rgba(0,0,0,.45);box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
+@media(min-width:900px){.fab{bottom:28px}}
+.fab.mini{padding:0 8px}.fab.mini .t{display:none}
+/* case + archives */
+.caserow{background:linear-gradient(180deg,var(--paper),var(--paper2));color:var(--paperInk);border-radius:var(--r);padding:16px 18px;margin-bottom:12px;position:relative}
+.caserow::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:var(--c)}
+.caserow h3{margin:0;font:400 21px/1.2 var(--display)}
+.caserow textarea{width:100%;min-height:70px;margin-top:10px;border-radius:12px;border:1px solid rgba(60,45,25,.18);background:#fffdf8;color:var(--paperInk);padding:10px;font-size:16px;resize:vertical}
 .arch{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 @media(min-width:760px){.arch{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.arow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px}
-.arow h3{margin:0;font:400 19px/1.25 var(--fell)}
-.arow p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.arow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:16px}
+.arow h3{margin:0;font:400 21px/1.2 var(--display)}
+.arow p{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
 .arow .big{color:var(--ink);font-weight:600}
-.arow a{display:inline-flex;align-items:center;min-height:40px;font-weight:600;font-size:14px;color:var(--focus)}
-.sealedlist{display:grid;gap:8px}
-.srow{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:14px;align-items:baseline;border-bottom:1px solid var(--line);padding:10px 0}
-.srow .yr{font:400 34px/1 var(--fell);color:var(--focus)}
-.srow .left{display:block;font-size:12px;color:var(--mute);margin-top:4px}
-.srow h3{margin:0;font-size:16px;font-weight:600}
-.srow p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.arow a{display:inline-flex;align-items:center;min-height:40px;font-weight:600;font-size:13.5px;color:var(--gold)}
+.sealedlist{display:grid;gap:4px}
+.srow{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:14px;align-items:baseline;border-bottom:1px solid var(--line);padding:12px 0}
+.srow .yr{font:400 36px/1 var(--display);color:var(--gold)}
+.srow .left{display:block;font-size:11.5px;color:var(--mute);margin-top:4px}
+.srow h3{margin:0;font-size:15.5px;font-weight:600}
+.srow p{margin:2px 0 0;font-size:13.5px;color:var(--mute)}
 .small{font-size:13px;color:var(--mute)}
 .field{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-.field input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);padding:0 12px;font-size:16px;flex:1;max-width:340px}
-.hero.compact{padding-top:0}.hero.compact .packet{width:150px}.hero.compact h1,.hero.compact .lede,.hero.compact .stats{display:none}
-.nomatch{margin:4px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}.nomatch b{color:var(--ink);font-weight:600}
-.fab.mini{padding:0 9px}.fab.mini .t{display:none}
-.boxed{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:#3a1512;border:1px solid #7d2a22;font-size:14px;color:#ffd9d3}.boxed a{color:#fff;font-weight:700}
-.toast{position:fixed;z-index:60;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);color:var(--paperInk);border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+.field input,.field select{min-height:44px;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.3);padding:0 12px;font-size:16px;flex:1;max-width:380px}
+.field select{max-width:100%}
+.meter{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}.meter b{color:var(--ink);font-variant-numeric:tabular-nums}
+.boxed{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#2a1110;border:1px solid #6d241c;font-size:14px;color:#ffd9d3}.boxed a{color:#fff;font-weight:700}
+.toast{position:fixed;z-index:60;left:50%;bottom:calc(160px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);color:var(--paperInk);border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
 <body>
+<div class="room" aria-hidden="true"></div>
 <div class="wrap">
   <header class="top">
     <a class="brand" href="#search" data-go="search" aria-label="Sealed home">
-      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="bw" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a7d"/><stop offset=".5" stop-color="#d93a2f"/><stop offset="1" stop-color="#7d130d"/></radialGradient></defs><path d="M20 2c4 0 5 3 9 4s7 4 7 8-2 5-1 9-2 8-6 10-6 4-9 4-6-2-9-4-7-5-7-9 1-5 0-9 3-7 7-8 5-5 9-5z" fill="url(#bw)"/><circle cx="20" cy="20" r="11" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="2"/><text x="20" y="26" text-anchor="middle" font-family="IM Fell English,serif" font-size="17" fill="rgba(0,0,0,.45)">S</text></svg>
-      <span><b>Sealed</b><br><small>the unread archive</small></span>
+      <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="bw" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a7d"/><stop offset=".5" stop-color="#d93a2f"/><stop offset="1" stop-color="#7d130d"/></radialGradient></defs><path d="M20 2c4 0 5 3 9 4s7 4 7 8-2 5-1 9-2 8-6 10-6 4-9 4-6-2-9-4-7-5-7-9 1-5 0-9 3-7 7-8 5-5 9-5z" fill="url(#bw)"/><circle cx="20" cy="20" r="11" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="2"/><text x="20" y="26" text-anchor="middle" font-family="Instrument Serif,Georgia,serif" font-size="18" fill="rgba(0,0,0,.45)">S</text></svg>
+      <span><b>Sealed</b><small>the unread archive</small></span>
     </a>
     <nav class="tabs" role="tablist" aria-label="Sections">
-      <button role="tab" id="t-search" data-go="search" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</button>
-      <button role="tab" id="t-case" data-go="case" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h18v13H3z"/><path d="M8 7V4h8v3"/></svg><span>Case file <span class="count" id="caseCount" hidden>0</span></span></button>
-      <button role="tab" id="t-archives" data-go="archives" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v4H4zM5 8v12h14V8M10 12h4"/></svg>Archives</button>
+      <button role="tab" id="t-search" data-go="search" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</button>
+      <button role="tab" id="t-ask" data-go="ask" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Investigate</button>
+      <button role="tab" id="t-read" data-go="read" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>First reader</button>
+      <button role="tab" id="t-case" data-go="case" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h18v13H3z"/><path d="M8 7V4h8v3"/></svg><span>Case file<span class="count" id="caseCount" hidden>0</span></span></button>
+      <button role="tab" id="t-archives" data-go="archives" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h16v4H4zM5 8v12h14V8M10 12h4"/></svg>Archives</button>
     </nav>
   </header>
 
@@ -175,16 +271,16 @@ dl.kv dt{color:#53615b}dl.kv dd{margin:0;overflow-wrap:anywhere}
   <section class="view on" id="v-search" role="tabpanel" aria-labelledby="t-search">
     <div class="boxed" id="boxed" hidden>This preview blocks the live archives, so only the Prize Papers will search here. For everything, open <a href="https://7itb7.github.io/sealed/" target="_blank" rel="noopener">7itb7.github.io/sealed</a> in Chrome.</div>
     <div class="hero">
+      <span class="eyebrow"><i></i>8 archives · 3,300+ seized letters · 10,000+ ciphers</span>
       <svg class="packet" id="packet" viewBox="0 0 360 210" role="img" aria-label="A folded letter, sealed with red wax. Tap to break a seal.">
         <defs>
-          <linearGradient id="pp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f5ee"/><stop offset="1" stop-color="#d6dacd"/></linearGradient>
-          <linearGradient id="flap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbf6"/><stop offset="1" stop-color="#e3e6db"/></linearGradient>
+          <linearGradient id="pp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f2e6"/><stop offset="1" stop-color="#ddd3bf"/></linearGradient>
+          <linearGradient id="flap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcf8ee"/><stop offset="1" stop-color="#e8dfcc"/></linearGradient>
           <radialGradient id="wx" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ff7d70"/><stop offset=".45" stop-color="#d4322a"/><stop offset="1" stop-color="#6e100b"/></radialGradient>
           <clipPath id="cl"><rect x="0" y="0" width="181" height="210"/></clipPath>
           <clipPath id="cr"><rect x="181" y="0" width="179" height="210"/></clipPath>
-          <g id="blob"><path d="M180 70c9 0 11 6 19 8s14 9 14 18-4 11-2 19-5 15-13 18-12 8-18 8-11-4-18-7-14-10-14-18 2-11 0-18 5-15 13-18 10-10 19-10z" fill="url(#wx)"/><path d="M196 132c3 8 1 14-3 16-2-6-2-11 3-16z" fill="#a61f18"/><circle cx="180" cy="107" r="22" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2.5"/><circle cx="180" cy="107" r="17" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1"/><text x="180" y="117" text-anchor="middle" font-family="IM Fell English,serif" font-size="28" fill="rgba(0,0,0,.42)">S</text><ellipse cx="171" cy="88" rx="9" ry="5" fill="rgba(255,255,255,.28)" transform="rotate(-25 171 88)"/></g>
+          <g id="blob"><path d="M180 70c9 0 11 6 19 8s14 9 14 18-4 11-2 19-5 15-13 18-12 8-18 8-11-4-18-7-14-10-14-18 2-11 0-18 5-15 13-18 10-10 19-10z" fill="url(#wx)"/><path d="M196 132c3 8 1 14-3 16-2-6-2-11 3-16z" fill="#a61f18"/><circle cx="180" cy="107" r="22" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2.5"/><circle cx="180" cy="107" r="17" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1"/><text x="180" y="117" text-anchor="middle" font-family="Instrument Serif,Georgia,serif" font-size="30" fill="rgba(0,0,0,.42)">S</text><ellipse cx="171" cy="88" rx="9" ry="5" fill="rgba(255,255,255,.28)" transform="rotate(-25 171 88)"/></g>
         </defs>
-        <ellipse cx="180" cy="196" rx="138" ry="9" fill="rgba(0,0,0,.4)"/>
         <path d="M38 44 318 30 330 176 50 190z" fill="url(#pp)"/>
         <path d="M38 44 184 112 318 30" fill="none" stroke="rgba(0,0,0,.10)" stroke-width="1.5"/>
         <path d="M50 190 184 112 330 176" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="1.5"/>
@@ -194,22 +290,24 @@ dl.kv dt{color:#53615b}dl.kv dd{margin:0;overflow-wrap:anywhere}
           <path d="M72 168c10-4 14 3 22-1s11-5 18 0 12-3 20 0"/>
           <path d="M236 150c6-3 10 2 15-1s8-4 13 0 9-2 14 1"/>
         </g>
-        <text x="66" y="140" font-family="IM Fell English,serif" font-style="italic" font-size="13" fill="#2c3e5c" opacity=".75">To my dear husband,</text>
-        <text x="236" y="140" font-family="IM Fell English,serif" font-style="italic" font-size="11" fill="#2c3e5c" opacity=".6">not delivered</text>
+        <text x="66" y="140" font-family="Instrument Serif,Georgia,serif" font-style="italic" font-size="14" fill="#2c3e5c" opacity=".75">To my dear husband,</text>
+        <text x="236" y="140" font-family="Instrument Serif,Georgia,serif" font-style="italic" font-size="12" fill="#2c3e5c" opacity=".6">not delivered</text>
         <g class="half hl" clip-path="url(#cl)"><use href="#blob"/></g>
         <g class="half hr" clip-path="url(#cr)"><use href="#blob"/></g>
         <path class="crack" d="M181 70l-3 14 5 9-4 12 4 10-3 14 2 16" fill="none" stroke="#3a0805" stroke-width="2"/>
       </svg>
-      <h1>Search the letters nobody has read</h1>
-      <p class="lede">Seized mail, sailors' logbooks, soldiers' letters and unsolved ciphers from eight archives. Every source is searched at once.</p>
+      <h1>The letters <em>nobody</em> has read</h1>
+      <p class="lede">Seized mail, sailors' logbooks, soldiers' letters and unsolved ciphers, searched all at once. Then read what's never been typed up.</p>
       <form class="search" id="form" role="search">
+        <svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
         <label class="sr" for="q">Search the archives</label>
-        <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Try: mutiny, my dear wife, pirates, treasure">
+        <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="mutiny, my dear wife, treasure…">
         <button class="btn primary" type="submit">Search</button>
       </form>
+      <div class="asklink">Have a question, not a keyword? <button type="button" data-go="ask">✦ Investigate it</button></div>
       <div class="stats" id="stats"></div>
       <details class="srcbar" id="srcbar">
-        <summary>Searching <b id="srcOn">8</b> of 8 archives · choose</summary>
+        <summary>Searching <b id="srcOn">9</b> of <span id="srcAll">9</span> sources · choose</summary>
         <div class="chips" id="srcChips"></div>
       </details>
     </div>
@@ -219,6 +317,51 @@ dl.kv dt{color:#53615b}dl.kv dd{margin:0;overflow-wrap:anywhere}
       <h2>Where to start</h2>
       <p>Tap a thread, or break a seal for a random unread letter.</p>
       <div class="chips" id="ideas"></div>
+    </div>
+  </section>
+
+  <!-- INVESTIGATE -->
+  <section class="view page" id="v-ask" role="tabpanel" aria-labelledby="t-ask">
+    <h1>Investigate</h1>
+    <p class="lede">Ask in plain words. Sealed works out the leads, searches every archive for each one (in old Dutch spelling too), reads what comes back, and tells you what it found, with every claim tied to a source.</p>
+    <div class="panel">
+      <h2>Ask the archives</h2>
+      <p>A question, a name, a ship, a hunch. Or open any letter and tap Pull the thread.</p>
+      <label class="sr" for="askQ">Your question</label>
+      <textarea id="askQ" placeholder="Did anyone write home about mutiny on the way to Batavia?"></textarea>
+      <div class="row"><button class="btn ai" id="askGo" type="button"><span class="spark">✦</span>Start investigating</button><span class="hint grow" id="askHint"></span></div>
+      <div id="invOut"></div>
+    </div>
+    <div class="panel">
+      <h2>Cross-examine a captured crew</h2>
+      <p>When the British took a ship, they questioned the crew one by one. Sealed lays every sworn answer side by side and hunts for the places their stories don't match: hidden owners, false papers, a cargo that changes size.</p>
+      <div class="ships" id="shipList"></div>
+      <div id="xOut"></div>
+    </div>
+    <div id="invHistWrap" hidden>
+      <h2 class="grp">Past investigations</h2>
+      <p>Saved on this device. Opening one again is free.</p>
+      <div class="readings" id="invHist"></div>
+    </div>
+  </section>
+
+  <!-- FIRST READER -->
+  <section class="view page" id="v-read" role="tabpanel" aria-labelledby="t-read">
+    <h1>First <em>reader</em></h1>
+    <p class="lede">Thousands of whaling logbook and diary pages exist only as photographs. Nobody has typed them up, so no search engine can see them. Pull one out and be the first to read it.</p>
+    <div class="panel">
+      <div class="row" style="margin-top:0">
+        <button class="btn primary" id="frWhale" type="button">Random whaling logbook page</button>
+        <button class="btn" id="frDiary" type="button">Random diary page</button>
+        <label class="btn" for="frFile">Read my own photo</label><input id="frFile" type="file" accept="image/*" class="sr">
+      </div>
+      <div class="field"><label class="sr" for="frId">Internet Archive item</label><input id="frId" placeholder="Or paste an Internet Archive link or item id"><button class="btn small" id="frOpen" type="button">Open</button></div>
+      <div id="frOut" style="margin-top:14px"></div>
+    </div>
+    <div id="readingsWrap" hidden>
+      <h2 class="grp">Your first readings</h2>
+      <p>Every page you read lands here and becomes searchable from the Search tab, offline too.</p>
+      <div class="readings" id="readings"></div>
     </div>
   </section>
 
@@ -233,16 +376,25 @@ dl.kv dt{color:#53615b}dl.kv dd{margin:0;overflow-wrap:anywhere}
   <!-- ARCHIVES -->
   <section class="view page" id="v-archives" role="tabpanel" aria-labelledby="t-archives">
     <h1>The archives</h1>
-    <p class="lede">Every collection from the research, and what Sealed can do with each one today.</p>
+    <p class="lede">Every collection from the research, what Sealed can do with each one, and your settings.</p>
+    <div class="panel" id="aiPanel">
+      <h2>✦ AI settings</h2>
+      <p>The AI parts (Make sense of it, Investigate, First reader, Cross-examine) run on your own OpenRouter key. Search, reading, Break a seal and the case file all work without one. Your key stays on this device.</p>
+      <div class="field"><label class="sr" for="orKey">OpenRouter key</label><input id="orKey" type="password" autocomplete="off" spellcheck="false" placeholder="OpenRouter key (sk-or-…)"><button class="btn small" id="saveOr" type="button">Save key</button><button class="btn small" id="testOr" type="button">Test</button><button class="btn small" id="dropOr" type="button">Remove</button></div>
+      <div class="field"><label class="sr" for="orModel">AI model</label><select id="orModel"><option value="">Automatic (cheapest good reader)</option></select></div>
+      <div class="meter" id="aiMeter"></div>
+      <p class="hint" style="margin-top:10px">Keys come from openrouter.ai, under Keys. Saved AI answers reopen for free and work offline.</p>
+    </div>
     <div id="archList"></div>
     <h2 class="grp">Still sealed</h2>
     <p>Archives with a scheduled opening date. Embargoes can be extended, or broken early by a court.</p>
     <div class="sealedlist" id="sealedList"></div>
-    <h2 class="grp">Settings</h2>
+    <h2 class="grp">Europeana key</h2>
     <p>Europeana's shared demo key works, but it is rate-limited. A free personal key from pro.europeana.eu keeps the WWI search fast.</p>
     <div class="field"><label class="sr" for="ekey">Europeana API key</label><input id="ekey" placeholder="Europeana API key (optional)"><button class="btn small" id="saveKey">Save key</button></div>
     <h2 class="grp">Credits and licences</h2>
     <div id="credits" class="small"></div>
+    <p class="small" style="margin-top:18px">Prefer the old look? <a href="classic.html">Open Sealed classic</a>.</p>
   </section>
 </div>
 
@@ -300,7 +452,7 @@ const SOURCES=[
   async run(q,pg){const d=prize(),ts=terms(q);if(!ts.length)return{total:0,items:[]};const hits=[];for(let i=0;i<d.low.length;i++){const L=d.low[i];let sc=0,ok=true;for(const t of ts){let n=0,j=L.indexOf(t);while(j>=0){n++;j=L.indexOf(t,j+t.length)}if(!n){ok=false;break}sc+=n}if(ok)hits.push([i,sc+(d.pages[i][3]?3:0)])}
    hits.sort((a,b)=>b[1]-a[1]);return{total:hits.length,items:hits.slice(pg*10,pg*10+10).map(h=>prizeItem(h[0],ts))}}},
  {id:'bab',name:'Letters as Loot',sub:'2,419 Dutch letters seized by British ships, 1600s–1800s, most never delivered. Every word.',c:'#f39327',glyph:'L',kind:'text',dutch:true,
-  async run(q,pg,sig){const {pats,shown,mapped}=dutchPats(q);if(!pats.length)return{total:0,items:[]};const corp=[['BaB',true],['BaBa',false]];let total=0;const items=[];
+  async run(q,pg,sig,opt){const {pats,shown,mapped}=opt&&opt.pats?{pats:opt.pats,shown:opt.pats,mapped:false}:dutchPats(q);if(!pats.length)return{total:0,items:[]};const corp=[['BaB',true],['BaBa',false]];let total=0;const items=[];
    const res=await Promise.allSettled(corp.map(([c,lem])=>getJSON(`https://brievenalsbuit.ivdnt.org/blacklab-server/${c}/docs?patt=${enc(blq(pats,lem))}&number=6&first=${pg*6}&wordsaroundhit=12&outputformat=json`,sig,30000).then(d=>[c,d])));
    let fails=0;for(const r of res){if(r.status!=='fulfilled'){fails++;continue}const [c,d]=r.value;if(d.error)continue;total+=Math.max(0,d.summary.numberOfDocs||0);for(const x of d.docs||[]){items.push(babItem(c,x.docPid,x.docInfo,x.snippets&&x.snippets[0]))}}
    if(fails===2)throw new Error('offline');total=Math.max(total,items.length);return{total,items,note:`Searched the Dutch text for <b>${esc(shown.join(' '))}</b>${mapped?' (translated from your English)':''}. Old spellings vary, so try a stem with * like <b>lief*</b>.`}}},
@@ -309,7 +461,7 @@ const SOURCES=[
    return{total:d.pagination&&d.pagination.of||0,items:(d.results||[]).map(r=>{const desc=plain(first(r.description)||'');const img=(r.image_url||[])[1]||(r.image_url||[])[0]||'';return{key:'loc:'+r.id,src:'loc',title:r.title||'Untitled',meta:[r.date,tcase((r.partof||[]).filter(x=>!/division|catalog|digital collections|finding aids/i.test(x)).slice(0,1).join(''))].filter(Boolean).join(' · '),
     snipHtml:hl(snip(desc,ts),ts),snipText:snip(desc,ts),thumb:img.split('#')[0],tags:[],url:(r.url||r.id||'').replace(/^\/\//,'https://')}})}}},
  {id:'voc',name:'VOC General Missives',sub:'The Dutch East India Company\'s reports home from Batavia, 1610–1761. Every word, in Dutch.',c:'#9bd65a',glyph:'V',kind:'text',dutch:true,
-  async run(q,pg,sig){const {pats,shown,mapped}=dutchPats(q);const d=await getJSON(`https://corpora.ato.ivdnt.org/blacklab-server/Missiven/docs?patt=${enc(blq(pats,true))}&number=8&first=${pg*8}&wordsaroundhit=12&outputformat=json`,sig,40000);if(d.error)throw new Error(d.error.message);
+  async run(q,pg,sig,opt){const {pats,shown,mapped}=opt&&opt.pats?{pats:opt.pats,shown:opt.pats,mapped:false}:dutchPats(q);if(!pats.length)return{total:0,items:[]};const d=await getJSON(`https://corpora.ato.ivdnt.org/blacklab-server/Missiven/docs?patt=${enc(blq(pats,true))}&number=8&first=${pg*8}&wordsaroundhit=12&outputformat=json`,sig,40000);if(d.error)throw new Error(d.error.message);
    return{total:Math.max(d.summary.numberOfDocs||0,(d.docs||[]).length),note:`Searched the Dutch text for <b>${esc(shown.join(' '))}</b>${mapped?' (translated from your English)':''}.`,items:(d.docs||[]).map(x=>{const i=x.docInfo||{};const s=x.snippets&&x.snippets[0];const k=kwic(s);
     return{key:'voc:'+x.docPid,src:'voc',title:first(i.titleLevel1)||'General Missive',meta:`Generale Missiven, vol. ${first(i.volume)||'?'}, p. ${first(i.page)||'?'} · ${x.numberOfHits} mention${x.numberOfHits==1?'':'s'}`,snipHtml:kwicHtml(s),snipText:k?`… ${k.L} ${k.M} ${k.R} …`:'',tags:[['Batavia to Amsterdam']],url:`https://corpora.ato.ivdnt.org/corpus-frontend/Missiven/docs/${enc(x.docPid)}`}})}}},
  {id:'ww1',name:'WWI letters and diaries',sub:'Family letters, diaries and postcards from every side of the First World War (Europeana 1914–1918).',c:'#b986ff',glyph:'W',kind:'cat',
@@ -322,7 +474,10 @@ const SOURCES=[
   async run(q,pg,sig){return iaRun(`mediatype:texts AND (subject:diaries OR subject:diary OR subject:correspondence OR subject:letters OR subject:"personal narratives" OR subject:manuscripts) AND date:[1500-01-01 TO 1930-12-31] AND NOT collection:newbedfordwhalingmuseumlogbooksandjournals AND (${q})`,q,pg,sig,'diary',[])}},
  {id:'cipher',name:'Ciphers',sub:'Over 10,000 coded letters, cipher keys and manuals, 1300s–1965 (DECODE). Many are still unsolved.',c:'#ff63a8',glyph:'#',kind:'cat',toggle:true,
   async run(q,pg,sig){const only=store.get('unsolved',false);const d=await getJSON(`https://de-crypt.org/decrypt-web/api/list/Records?search=${enc(q)}&recperpage=10&start=${pg*10+1}${only?'&record_type=1&status=2':''}`,sig,30000);if(d.success===false)throw new Error('DECODE error');
-   return{total:d.totalRecordCount||0,note:only?'Showing <b>unsolved ciphers only</b>.':'',items:(d.records||[]).map(cipherItem)}}}
+   return{total:d.totalRecordCount||0,note:only?'Showing <b>unsolved ciphers only</b>.':'',items:(d.records||[]).map(cipherItem)}}},
+ {id:'mine',name:'Your first readings',sub:'Pages you were the first to read in First reader. Stored on this device.',c:'#e9c37b',glyph:'✦',kind:'text',
+  async run(q,pg){const ts=terms(q);const R=store.get('readings',[]);if(!ts.length)return{total:0,items:[]};const hits=[];for(const r of R){const L=(r.title+' '+r.text).toLowerCase();let sc=0,ok=true;for(const t of ts){const n=L.split(t).length-1;if(!n){ok=false;break}sc+=n}if(ok)hits.push([r,sc])}
+   hits.sort((a,b)=>b[1]-a[1]);return{total:hits.length,items:hits.slice(pg*10,pg*10+10).map(([r])=>readingItem(r,ts))}}}
 ];
 const SRC=Object.fromEntries(SOURCES.map(s=>[s.id,s]));
 async function iaRun(query,q,pg,sig,src,tags){const d=await getJSON(`https://archive.org/advancedsearch.php?q=${enc(query)}&fl[]=identifier&fl[]=title&fl[]=date&fl[]=description&fl[]=creator&rows=10&page=${pg+1}&output=json`,sig,30000);const ts=terms(q);const R=d.response||{};
@@ -339,15 +494,15 @@ function cipherItem(r){const holder=plain(r.c_holder||'');const nm=(String(r.c_h
    url:`https://de-crypt.org/decrypt-web/RecordsView/${enc(r.id)}`,read:{type:'cipher',id:r.id}}}
 
 /* ---------- state ---------- */
-let on=store.get('sources',SOURCES.map(s=>s.id)).filter(id=>SRC[id]);if(!on.length)on=SOURCES.map(s=>s.id);
+let on=store.get('sources',SOURCES.map(s=>s.id)).filter(id=>SRC[id]);if(!on.length)on=SOURCES.map(s=>s.id);if(!store.get('mineAdded',false)){if(!on.includes('mine'))on.push('mine');store.set('mineAdded',true);store.set('sources',on)}
 let cur={q:'',ctl:null,res:{}};
 let caseFile=store.get('case',[]);
 const saved=k=>caseFile.some(x=>x.key===k);
 let ITEMS={};
 
 /* ---------- render: source chips, stats, ideas ---------- */
-function renderChips(){$('#srcChips').innerHTML=SOURCES.map(s=>`<button type="button" class="chip" style="--c:${s.c}" data-src="${s.id}" aria-pressed="${on.includes(s.id)}"><span class="dot"></span>${esc(s.name)}</button>`).join('');$('#srcOn').textContent=on.length}
-$('#stats').innerHTML=['<b>3,300+</b> seized letters and ship papers, every word','<b>2,038</b> whaling logbooks','<b>10,000+</b> ciphers'].map(x=>`<span>${x}</span>`).join('');
+function renderChips(){$('#srcChips').innerHTML=SOURCES.map(s=>`<button type="button" class="chip" style="--c:${s.c}" data-src="${s.id}" aria-pressed="${on.includes(s.id)}"><span class="dot"></span>${esc(s.name)}</button>`).join('');$('#srcOn').textContent=on.length;$('#srcAll').textContent=SOURCES.length}
+$('#stats').innerHTML=['<b>3,300+</b> seized letters, every word','<b>2,038</b> whaling logbooks','<b>10,000+</b> ciphers','<b>✦</b> AI optional'].map(x=>`<span>${x}</span>`).join('');
 const IDEAS=['never delivered','mutiny','my dear wife','pirates','treasure','prisoner','shipwreck','smallpox','Napoleon','secret','ghost','gold'];
 $('#ideas').innerHTML=IDEAS.map(t=>`<button type="button" class="chip" data-idea="${esc(t)}">${esc(t)}</button>`).join('');
 
@@ -363,7 +518,7 @@ async function runSrc(id){const s=SRC[id],r=cur.res[id],ctl=cur.ctl,q=cur.q;r.st
 function card(it){const s=SRC[it.src];const sv=saved(it.key);
   return `<article class="card" style="--c:${s.c}"><div><h3>${esc(it.title)}</h3>${it.meta?`<p class="meta">${esc(it.meta)}</p>`:''}${it.snipHtml?`<p class="snip">${it.snipHtml}</p>`:''}${it.tags&&it.tags.length?`<div class="tags">${it.tags.map(t=>`<span class="tag${t[1]?' hot':''}">${esc(t[0])}</span>`).join('')}</div>`:''}</div>
   ${it.thumb?`<img class="th" src="${esc(it.thumb)}" alt="" loading="lazy" onerror="this.remove()">`:'<span></span>'}
-  <div class="acts">${it.read?`<button class="btn" data-read="${esc(it.key)}">Read</button>`:''}<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">Original ↗</a><button class="btn${sv?' saved':''}" data-save="${esc(it.key)}">${sv?'Saved':'Save'}</button></div></article>`}
+  <div class="acts">${it.read?`<button class="btn" data-read="${esc(it.key)}">Read</button>`:''}${it.url?`<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">Original ↗</a>`:''}<button class="btn${sv?' saved':''}" data-save="${esc(it.key)}">${sv?'Saved':'Save'}</button></div></article>`}
 function paint(id){const s=SRC[id],r=cur.res[id],el=$('#sec-'+id);if(!el||!r)return;
   const n=r.total==null?'':`<span class="n"><b>${Number(r.total).toLocaleString()}</b> found</span>`;
   const tog=s.toggle?`<button class="btn small" data-unsolved aria-pressed="${store.get('unsolved',false)}">${store.get('unsolved',false)?'Showing unsolved':'Only unsolved'}</button>`:'';
@@ -381,8 +536,8 @@ function nomatch(){const E=SOURCES.filter(x=>cur.res[x.id]&&cur.res[x.id].state=
 /* ---------- reader sheet ---------- */
 function openSheet(){$('#scrim').classList.add('on');$('#sheet').classList.add('on');document.body.style.overflow='hidden';$('#shClose').focus()}
 function closeSheet(){$('#scrim').classList.remove('on');$('#sheet').classList.remove('on');document.body.style.overflow=''}
-function footFor(it,extra=''){const sv=saved(it.key);return `${extra}<span class="sp"></span><button class="btn" data-copytext>Copy text</button><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">Original ↗</a><button class="btn primary${sv?' saved':''}" data-save="${esc(it.key)}">${sv?'Saved':'Save to case file'}</button>`}
-let sheetText='';
+function footFor(it,extra=''){const sv=saved(it.key);return `${extra}<button class="btn ai" data-sense hidden><span class="spark">✦</span>Make sense of it</button><button class="btn ai" data-thread hidden><span class="spark">✦</span>Pull the thread</button><span class="sp"></span><button class="btn" data-copytext>Copy text</button>${it.url?`<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">Original ↗</a>`:''}<button class="btn primary${sv?' saved':''}" data-save="${esc(it.key)}">${sv?'Saved':'Save to case file'}</button>`}
+let sheetText='',sheetItem=null;
 async function read(it){ITEMS[it.key]=it;$('#shTitle').textContent=it.title;$('#shMeta').textContent=it.meta||'';$('#shBody').innerHTML='<div class="state" style="margin:6px 0"><span class="spin" style="--c:#d93a2f"></span>Breaking the seal…</div>';$('#shFoot').innerHTML=footFor(it);sheetText='';openSheet();
   const R=it.read||{};
   try{
@@ -404,8 +559,10 @@ async function read(it){ITEMS[it.key]=it;$('#shTitle').textContent=it.title;$('#
     const rows=[['Name',v.name],['Status',STATUS[v.status]],['Type',RTYPE[v.record_type]],['Held at',[v.current_holder,v.current_city,v.current_country].filter(Boolean).join(', ')],['Date',[v.start_year,v.end_year].filter(Boolean).join('–')],['Author',v.author],['Sender',v.sender],['Receiver',v.receiver],['Written in',[v.origin_city,v.origin_region].filter(Boolean).join(', ')],['Plaintext language',v.plaintext_lang],['Pages',v.number_of_pages]].filter(r=>r[1]);
     const info=plain(v.additional_information||'');sheetText=rows.map(r=>r[0]+': '+r[1]).join('\n')+(info?'\n\n'+info:'');
     $('#shBody').innerHTML=`<p class="ctx">${v.status=='2'?'Nobody has broken this one yet. The images of the cipher pages are on DECODE.':'The images of the cipher pages are on DECODE.'}</p><dl class="kv">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>${info?`<p>${esc(info)}</p>`:''}<p class="small" style="color:#53615b">DECODE database, Uppsala University.</p>`}
-  else{$('#shBody').innerHTML=`<p class="snip">${it.snipHtml||''}</p>`}
-  }catch(e){$('#shBody').innerHTML=`<p>That archive did not answer. Open the original instead.</p>`}}
+  else if(R.type==='mine'){const r=store.get('readings',[]).find(x=>x.id===R.id);sheetText=r?r.text:'';$('#shBody').innerHTML=r?`<p class="ctx">You were the first to read this page, on ${esc(new Date(r.at).toLocaleDateString())}. Machine transcription: check the photo for anything important.</p>${r.thumb?`<img src="${esc(r.thumb)}" alt="" style="max-width:140px;border-radius:10px;float:right;margin:0 0 10px 12px">`:''}<pre class="text">${hl(r.text,terms(cur.q))}</pre>`:'<p>This reading was removed.</p>'}
+  else{sheetText=plain(it.snipHtml||'');$('#shBody').innerHTML=`<p class="snip">${it.snipHtml||''}</p>`}
+  }catch(e){$('#shBody').innerHTML=`<p>That archive did not answer. Open the original instead.</p>`}
+  sheetItem=it;senseReady(it)}
 
 /* ---------- break a seal: random unread letter ---------- */
 async function randomSeal(){crack();const roll=Math.random();
@@ -422,7 +579,7 @@ function renderCase(){const L=$('#caseList');$('#caseTools').hidden=!caseFile.le
   if(!caseFile.length){L.innerHTML=`<div class="arow" style="grid-template-columns:1fr"><div><h3>Nothing saved yet</h3><p>Tap Save on any letter, logbook or cipher and it lands here, ready for your notes and theories.</p></div></div>`;return}
   L.innerHTML=caseFile.map(x=>{const s=SRC[x.src]||{c:'#888',name:''};return `<div class="caserow" style="--c:${s.c}"><h3>${esc(x.title)}</h3><p class="small" style="color:#53615b;margin:3px 0 0">${esc(s.name)}${x.meta?' · '+esc(x.meta):''}</p>${x.snip?`<p style="margin:8px 0 0;font-size:15px">${esc(x.snip)}</p>`:''}
    <label class="sr" for="n-${esc(x.key)}">Notes</label><textarea id="n-${esc(x.key)}" data-note="${esc(x.key)}" placeholder="Your notes, names to chase, theories…">${esc(x.note)}</textarea>
-   <div class="acts" style="margin-top:8px">${x.read?`<button class="btn" data-readsaved="${esc(x.key)}">Read</button>`:''}<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">Original ↗</a><button class="btn" data-save="${esc(x.key)}">Remove</button></div></div>`}).join('')}
+   <div class="acts" style="margin-top:8px">${x.read?`<button class="btn" data-readsaved="${esc(x.key)}">Read</button>`:''}${x.url?`<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">Original ↗</a>`:''}<button class="btn" data-save="${esc(x.key)}">Remove</button></div></div>`}).join('')}
 async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied')}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Copied')}catch(_){toast('Copy failed: select the text by hand')}t.remove()}}
 
 /* ---------- archives directory ---------- */
@@ -458,17 +615,212 @@ function renderArch(){$('#archList').innerHTML=ARCH.map(([h,p,rows])=>`<h2 class
   $('#credits').innerHTML=['Prize Papers transcriptions: volunteers for The National Archives (UK) on FromThePage. Contains public sector information licensed under the Open Government Licence v3.0.','Brieven als Buit and the VOC General Missives corpus: Instituut voor de Nederlandse Taal and the Huygens Institute, searched live through their public BlackLab servers.','Library of Congress: public domain transcriptions and catalogue, via the loc.gov API.','Europeana 1914–1918: texts CC BY-SA; images carry their own licences.','Internet Archive, with the New Bedford Whaling Museum and contributing libraries.','DECODE database, Uppsala University. Many cipher images are not in the public domain, so Sealed links to them rather than showing them.','Sealed is free and shows each archive\'s material by linking to the source.'].map(x=>`<p>${esc(x)}</p>`).join('');
   $('#ekey').value=store.get('ekey','')}
 
+/* =====================================================================
+   ✦ AI LAYER (optional). Runs on the user's own OpenRouter key.
+   Everything above this line works with no key at all.
+   ===================================================================== */
+const OR='https://openrouter.ai/api/v1';
+const PREF=['google/gemini-3.8-flash','google/gemini-3.7-flash','google/gemini-3.5-flash','google/gemini-3-flash-preview','google/gemini-3.5-flash-lite','google/gemini-3.1-flash-lite','google/gemini-2.5-flash','google/gemini-2.0-flash-001','openai/gpt-4o-mini'];
+let MODELS=store.get('models2',[]);
+const aiKey=()=>store.get('orkey','');
+class AIErr extends Error{constructor(kind,msg){super(msg||kind);this.kind=kind}}
+const fmt$=x=>!x?'$0.00':x<0.01?'under 1¢':'$'+x.toFixed(x<1?3:2);
+async function loadModels(force){if(MODELS.length&&!force&&Date.now()-store.get('modelsAt',0)<864e5)return MODELS;
+  try{const d=await getJSON(OR+'/models',null,20000);const L=(d.data||[]).map(m=>{const a=m.architecture||{};return{id:m.id,name:m.name||m.id,pin:+((m.pricing||{}).prompt)||0,pout:+((m.pricing||{}).completion)||0,ctx:m.context_length||0,vis:(a.input_modalities||[]).includes('image')||/image/.test(a.modality||''),txt:!a.output_modalities||a.output_modalities.join()==='text'}}).filter(m=>m.pin>=0&&m.pout>=0&&m.txt&&!/:batch$/.test(m.id));
+    if(L.length){MODELS=L;store.set('models2',MODELS);store.set('modelsAt',Date.now())}}catch(e){}return MODELS}
+function pickModel(need={}){const fits=m=>m&&(!need.vision||m.vis)&&(!need.ctx||!m.ctx||m.ctx>=need.ctx);const byId=id=>MODELS.find(m=>m.id===id);
+  const mine=store.get('ormodel','');if(mine){const m=byId(mine);if(!MODELS.length||fits(m))return m||{id:mine,name:mine,pin:0,pout:0,vis:true}}
+  for(const id of PREF){const m=byId(id);if(fits(m))return m}
+  const c=MODELS.filter(m=>fits(m)&&m.pin>0&&/^(google|openai|anthropic|mistralai|qwen|meta-llama)\//.test(m.id)).sort((a,b)=>a.pin-b.pin);if(c[0])return c[0];
+  return{id:PREF[0],name:'Gemini Flash',pin:3e-7,pout:2.5e-6,vis:true,ctx:1e6}}
+function addSpend(c){const s=store.get('spend',{t:0,n:0});s.t+=c||0;s.n++;store.set('spend',s);paintMeter()}
+const estimate=(chars,outTok,m)=>Math.max(0,chars/3.6*(m.pin||0)+outTok*(m.pout||0));
+async function aiCall(o){const key=aiKey();if(!key)throw new AIErr('nokey');await loadModels();const m=pickModel({vision:o.vision,ctx:o.ctxNeed});
+  const body={model:m.id,messages:o.messages,max_tokens:(o.max||2000)+4000,temperature:o.temp??0.2,reasoning:{effort:'low',exclude:true},usage:{include:true}};let r,d={};
+  try{r=await fetch(OR+'/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','HTTP-Referer':'https://7itb7.github.io/sealed/','X-Title':'Sealed'},body:JSON.stringify(body),signal:o.signal})}catch(e){if(e&&e.name==='AbortError')throw e;throw new AIErr('net')}
+  try{d=await r.json()}catch(e){}
+  if(!r.ok||d.error){const c=r.status,msg=String((d.error&&(d.error.message||d.error.code))||'');throw new AIErr(c===401||c===403&&/key/i.test(msg)?'badkey':c===402?'credits':c===429?'busy':/context|too long|maximum|tokens/i.test(msg)?'toolong':'other',msg)}
+  let text=(((d.choices||[])[0]||{}).message||{}).content||'';if(Array.isArray(text))text=text.map(p=>p.text||'').join('');
+  const u=d.usage||{};const cost=u.cost!=null?+u.cost:((u.prompt_tokens||0)*m.pin+(u.completion_tokens||0)*m.pout);addSpend(cost);
+  if(!String(text).trim())throw new AIErr('empty');return{text:String(text),cost,model:m}}
+function parseJ(t){t=String(t).replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new AIErr('badjson');const s=t.slice(a,b+1);
+  try{return JSON.parse(s)}catch(e){try{return JSON.parse(s.replace(/,\s*([}\]])/g,'$1'))}catch(_){throw new AIErr('badjson')}}}
+const aiMsg=e=>({nokey:'This needs an AI key.',badkey:'OpenRouter turned the key down. Check it in Archives, AI settings.',credits:'Your OpenRouter account is out of credit. Top it up at openrouter.ai, then try again.',busy:'The AI model is busy right now. Try again in a minute.',net:'Couldn\'t reach OpenRouter. Check your connection and try again.',toolong:'That was too long for the chosen model. In AI settings, pick one with a bigger context, or leave it on Automatic.',badjson:'The AI answered in a garbled form. Try again, or pick another model in AI settings.',empty:'The AI sent back an empty answer. Try again.'}[e&&e.kind]||('The AI didn\'t answer'+(e&&e.message?': '+e.message:'.')));
+/* local cache so a paid answer is free (and offline) next time */
+const cache={get(k){return store.get('ai:'+k,null)},set(k,v){store.set('ai:'+k,v);let ix=store.get('aiIdx',[]).filter(x=>x!==k);ix.push(k);while(ix.length>150){try{localStorage.removeItem('sealed:ai:'+ix.shift())}catch(e){}}store.set('aiIdx',ix)}};
+const SYS='You are Sealed\'s reader: a meticulous archivist, palaeographer and historian of letters, ship papers, logbooks and ciphers from 1500 to 1950. You never invent facts, names or quotes. When something is an inference, say "possibly" or "seems". Reply with one JSON object only, no other text.';
+const locked=what=>`<div class="locked"><span class="spark">✦</span><div><b>${esc(what)} uses AI.</b> Add your OpenRouter key in AI settings to switch it on. Search, reading, Break a seal and the case file all work without one.<div class="row"><button class="btn small ai" type="button" data-addkey><span class="spark">✦</span>Add a key</button></div></div></div>`;
+const busy=(label,lines=4)=>`<div class="oracle busy"><div class="lbl">✦ ${esc(label)}</div>${Array.from({length:lines},(_,i)=>`<div class="shimmer" style="width:${92-i*13}%"></div>`).join('')}</div>`;
+const fail=(e,retry)=>`<div class="oracle"><div class="lbl">✦ Didn't work</div><p>${esc(aiMsg(e))}</p>${retry?`<div class="row">${retry}</div>`:''}</div>`;
+const footNote=(r,extra='')=>`<p class="warn">Machine reading by ${esc((r.model&&r.model.name)||'AI')}${r.cost!=null?' · cost '+fmt$(r.cost):''}${r.at?' · '+esc(new Date(r.at).toLocaleDateString()):''}. ${extra||'Check anything important against the original.'}</p>`;
+const arr=x=>Array.isArray(x)?x:[];
+const leadChips=L=>arr(L).filter(Boolean).length?`<div class="chips" style="justify-content:flex-start">${arr(L).filter(Boolean).slice(0,6).map(t=>`<button type="button" class="chip" data-idea="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:'';
+
+/* ---------- 1. Make sense of it (inside the reader) ---------- */
+function senseReady(it){const ok=(sheetText||'').trim().length>120;$$('#shFoot [data-sense],#shFoot [data-thread]').forEach(b=>b.hidden=!ok);if(!ok)return;
+  const c=cache.get('sense:'+it.key);if(c){$('#shBody').insertAdjacentHTML('afterbegin','<div id="sense"></div>');paintSense(c);const b=$('#shFoot [data-sense]');if(b)b.hidden=true}}
+async function sense(){const it=sheetItem;if(!it)return;let box=$('#sense');if(!box){$('#shBody').insertAdjacentHTML('afterbegin','<div id="sense"></div>');box=$('#sense')}$('#shBody').scrollTop=0;
+  if(!aiKey()){box.innerHTML=locked('Make sense of it');return}
+  box.innerHTML=busy('Reading the letter for you',5);const s=SRC[it.src]||{name:''};
+  try{const r=await aiCall({max:4000,ctxNeed:12000,messages:[{role:'system',content:SYS},{role:'user',content:`Source: ${s.name}\nTitle: ${it.title}\nDetails: ${it.meta||''}\n\nTEXT:\n${sheetText.slice(0,30000)}\n\nReturn JSON with these keys:\n"language": the language the text is written in;\n"plain": the whole text in plain modern English, keeping paragraph breaks (translate it if it isn't English; modernise spelling; if it runs over 700 words, do the first 700 words, then summarise the rest in [square brackets]);\n"gist": 2-3 sentences on what is going on, for a reader who has never studied the period;\n"between_lines": up to 5 objects {"point": something the writer hints at, hides, fears, or may be lying about, "quote": the exact words from the text that suggest it}. Only include what the text really supports; an empty list is fine;\n"people": up to 8 {"name","role"}; "places": up to 8 strings; "ships": up to 6 strings; "dates": up to 6 strings;\n"glossary": up to 8 {"word","meaning"} for old words, money, units, abbreviations;\n"leads": 3-5 short search phrases (1-3 words, names preferred) to find connected material in other archives.`}]});
+    const j=parseJ(r.text);const v={...j,model:r.model,cost:r.cost,at:Date.now()};cache.set('sense:'+it.key,v);if(sheetItem===it)paintSense(v);const b=$('#shFoot [data-sense]');if(b)b.hidden=true}
+  catch(e){if(sheetItem===it)box.innerHTML=fail(e,'<button class="btn small ai" type="button" data-sense><span class="spark">✦</span>Try again</button>')}}
+function paintSense(v){const box=$('#sense');if(!box)return;const kv=[['People',arr(v.people).map(p=>p&&(p.name+(p.role?' ('+p.role+')':''))).filter(Boolean).join('; ')],['Places',arr(v.places).join('; ')],['Ships',arr(v.ships).join('; ')],['Dates',arr(v.dates).join('; ')]].filter(r=>r[1]);
+  box.innerHTML=`<div class="oracle"><div class="lbl">✦ Sealed's reading${v.language?' · from '+esc(v.language):''}</div>${v.gist?`<h3>${esc(v.gist)}</h3>`:''}
+  ${arr(v.between_lines).length?`<h4>Between the lines</h4><ul>${arr(v.between_lines).map(b=>`<li>${esc(b.point)}${b.quote?`<span class="q">“${esc(b.quote)}”</span>`:''}</li>`).join('')}</ul>`:''}
+  ${v.plain?`<h4>In plain English</h4><details ${String(v.plain).length<1600?'open':''}><summary class="small" style="cursor:pointer;min-height:36px">Show the modern English version</summary><p class="transcript" style="font-size:17px">${esc(v.plain)}</p></details>`:''}
+  ${kv.length?`<h4>Names in it</h4><dl class="kv">${kv.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`:''}
+  ${arr(v.glossary).length?`<h4>Words you won't know</h4><ul>${arr(v.glossary).map(g=>`<li><b>${esc(g.word)}</b>: ${esc(g.meaning)}</li>`).join('')}</ul>`:''}
+  ${arr(v.leads).length?`<h4>Search next</h4>${leadChips(v.leads)}`:''}
+  <div class="row"><button class="btn small ai" type="button" data-thread><span class="spark">✦</span>Pull the thread across every archive</button></div>${footNote(v,'Between the lines are readings, not facts. Check anything important against the original.')}</div>`}
+
+/* ---------- 2. Investigate: question or letter → leads → every archive → findings ---------- */
+let INV=null;
+const PATOK=p=>typeof p==='string'&&/^[a-zà-ÿ.*\[\]|()?+]{2,40}$/i.test(p)&&(()=>{try{new RegExp(p);return true}catch(e){return false}})();
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+async function investigate(seed){const out=$('#invOut');go('ask');if(seed.q)$('#askQ').value=seed.q;
+  if(!aiKey()){out.innerHTML=locked('Investigate');return}
+  INV&&INV.ctl.abort();const ctl=new AbortController();INV={ctl};const me=INV;
+  const seedTxt=seed.letter?`Starting document (from ${(SRC[seed.letter.src]||{}).name||'an archive'}): "${seed.letter.title}"\n${String(seed.letter.text).slice(0,8000)}\n\nGoal: find connected material elsewhere: the same people, ships, places or events.`:`Research question: ${seed.q}`;
+  out.innerHTML=`<div class="oracle busy" id="invBox"><div class="lbl">✦ Investigating</div><div class="steps" id="invSteps"><div><span class="spin"></span>Working out the leads…</div></div></div>`;
+  $('#invBox').scrollIntoView({block:'nearest',behavior:'smooth'});let cost=0;
+  try{
+    const p=await aiCall({signal:ctl.signal,max:900,messages:[{role:'system',content:SYS},{role:'user',content:`${seedTxt}\n\nSealed can keyword-search: Prize Papers (English; seized papers of American and French ships, 1776-1783), Library of Congress manuscripts (English letters and diaries), Europeana WWI letters (catalogue, many languages), Internet Archive whaling logbooks and diaries (English catalogue, mostly 1700s-1920s), DECODE (cipher records), and two Dutch full-text corpora (Letters as Loot: seized Dutch letters 1600s-1800s; VOC General Missives: Dutch East India Company reports 1610-1761) which need historical Dutch word patterns.\n\nPlan up to 4 leads. Keywords must be words that would literally appear in old documents (names, ships, places, distinctive terms), not modern phrases. Return JSON: {"leads":[{"label":"short name of the lead","why":"one sentence","en":"1-3 English keywords","nl":["0-3 single-word regular expressions in historical Dutch spelling, lowercase, e.g. muit.*, sch[iy]p, vrou(w|we)"]}]}. Leave nl empty when the Dutch archives can't help.`}]});
+    cost+=p.cost;const leads=arr(parseJ(p.text).leads).slice(0,4).map(l=>({label:String(l.label||l.en||'Lead'),why:String(l.why||''),en:String(l.en||'').replace(/[^\p{L}\p{N}\s'"-]/gu,' ').trim().split(/\s+/).slice(0,4).join(' '),nl:arr(l.nl).map(String).map(x=>x.toLowerCase().trim()).filter(PATOK).slice(0,3)})).filter(l=>l.en||l.nl.length);
+    if(!leads.length)throw new AIErr('other','no leads came back');if(me!==INV)return;
+    const steps=$('#invSteps');steps.innerHTML=leads.map((l,i)=>`<div id="ls${i}"><span class="spin"></span><span><b style="color:var(--ink)">${esc(l.label)}</b> · searching ${esc(l.en||l.nl.join(', '))}…</span></div>`).join('');
+    const srcs=SOURCES.filter(s=>on.includes(s.id));const hits=[],seen=new Set();
+    await Promise.all(leads.map(async(l,i)=>{const got=[];
+      const rs=await Promise.allSettled(srcs.map(s=>{if(s.dutch&&!l.nl.length)return Promise.resolve(null);if(!s.dutch&&!l.en)return Promise.resolve(null);return withTimeout(s.run(l.en,0,ctl.signal,{pats:l.nl}),35000).then(o=>[s,o])}));
+      for(const r of rs){if(r.status!=='fulfilled'||!r.value)continue;const [s,o]=r.value;const its=(o.items||[]).slice(0,3);if(its.length)got.push(`${s.name} ${Number(o.total||its.length).toLocaleString()}`);for(const it of its){if(seen.has(it.key))continue;seen.add(it.key);it.lead=l.label;hits.push(it)}}
+      const el=$('#ls'+i);if(el&&me===INV)el.innerHTML=`<span class="ok">✓</span><span><b style="color:var(--ink)">${esc(l.label)}</b> · ${got.length?esc(got.join(' · ')):'nothing found'}</span>`}));
+    if(me!==INV)return;hits.splice(28);
+    if(!hits.length){const rec={id:Date.now(),q:seed.q||seed.letter.title,at:Date.now(),leads,hits:[],res:{headline:'Nothing came back for these leads.',findings:[],next:leads.map(l=>l.en).filter(Boolean)},cost,model:p.model};paintInv(rec);saveInv(rec);return}
+    steps.insertAdjacentHTML('beforeend',`<div id="lsW"><span class="spin"></span>Reading ${hits.length} documents…</div>`);
+    const pz=prize();const ev=hits.map((h,i)=>{let body=h.snipText||'';if(h.read&&h.read.type==='prize')body=pz.pages[h.read.i][4].slice(0,1400);return `[${i+1}] (${(SRC[h.src]||{}).name}) ${h.title}${h.meta?' — '+h.meta:''}\n"${String(body).replace(/\s+/g,' ').slice(0,1400)}"`}).join('\n\n');
+    const s=await aiCall({signal:ctl.signal,max:2200,ctxNeed:20000,messages:[{role:'system',content:SYS},{role:'user',content:`${seedTxt}\n\nEVIDENCE (numbered; nothing else exists):\n${ev}\n\nReturn JSON: {"headline":"one sentence: the answer, or the most interesting thing found","findings":[{"text":"a finding in plain English with citation numbers like [3] or [2][5]"}] (3-6 findings),"connections":["links between documents from different archives, each with citations; only real ones; empty list is fine"],"doubts":"one sentence on what this evidence can't show","next":["2-4 search phrases to dig further"]}\nRules: cite every claim; never state what the evidence doesn't show; use "possibly" for inferences; when quoting Dutch, give your English translation in brackets.`}]});
+    cost+=s.cost;if(me!==INV)return;const res=parseJ(s.text);const rec={id:Date.now(),q:seed.q||('Thread from: '+seed.letter.title),at:Date.now(),leads,hits:hits.map(h=>({...h})),res,cost,model:s.model};paintInv(rec);saveInv(rec)}
+  catch(e){if(e&&e.name==='AbortError'||me!==INV)return;out.innerHTML=fail(e,'<button class="btn small ai" type="button" id="askRetry"><span class="spark">✦</span>Try again</button>');const b=$('#askRetry');b&&b.addEventListener('click',()=>investigate(seed))}}
+const citeLinks=(t,n)=>esc(t).replace(/\[(\d+)\]/g,(m,d)=>+d>=1&&+d<=n?`<a class="c" href="#ev-${d}" data-cite="${d}">${d}</a>`:m);
+function paintInv(rec){const r=rec.res||{},n=rec.hits.length;rec.hits.forEach(h=>{ITEMS[h.key]=h});
+  $('#invOut').innerHTML=`<div class="oracle"><div class="lbl">✦ What Sealed found · ${esc(rec.q)}</div>${r.headline?`<h3>${citeLinks(r.headline,n)}</h3>`:''}
+  ${arr(r.findings).length?`<ul>${arr(r.findings).map(f=>`<li>${citeLinks(typeof f==='string'?f:f.text||'',n)}</li>`).join('')}</ul>`:''}
+  ${arr(r.connections).length?`<h4>Connections across archives</h4><ul>${arr(r.connections).map(c=>`<li>${citeLinks(typeof c==='string'?c:c.text||'',n)}</li>`).join('')}</ul>`:''}
+  ${r.doubts?`<h4>What this can't show</h4><p>${esc(r.doubts)}</p>`:''}
+  <h4>Leads followed</h4><ul>${arr(rec.leads).map(l=>`<li><b>${esc(l.label)}</b>${l.why?': '+esc(l.why):''} <span class="small">(${esc([l.en,arr(l.nl).join(' ')].filter(Boolean).join(' · '))})</span></li>`).join('')}</ul>
+  ${arr(r.next).length?`<h4>Dig further</h4>${leadChips(r.next)}`:''}
+  ${footNote(rec,'Every claim should carry a number. Tap it to see the document.')}</div>
+  ${n?`<h2 class="grp" style="font-size:26px">The evidence</h2><div class="cards">${rec.hits.map((h,i)=>card(h).replace('<article class="card"',`<article id="ev-${i+1}" class="card"`).replace('><div>',`><span class="cite">${i+1}</span><div>`)).join('')}</div>`:''}`}
+function saveInv(rec){const L=store.get('inv',[]).filter(x=>x.id!==rec.id);L.unshift(rec);while(L.length>15)L.pop();store.set('inv',L);renderInvHist()}
+function renderInvHist(){const L=store.get('inv',[]);$('#invHistWrap').hidden=!L.length;$('#invHist').innerHTML=L.map(x=>`<button type="button" class="rd" data-invopen="${x.id}"><span class="ph" style="display:grid;place-items:center;color:var(--gold);font-size:22px">✦</span><span><b>${esc(x.q)}</b><small>${esc(new Date(x.at).toLocaleDateString())} · ${x.hits.length} documents · ${fmt$(x.cost)}</small><p>${esc((x.res&&x.res.headline)||'')}</p></span></button>`).join('')}
+
+/* ---------- 3. Cross-examine a captured crew ---------- */
+const TESTIMONY=/depos|interrog|saith|sworn|witness/i;
+function renderAsk(){const d=prize();const by=d.ships.map(()=>({n:0,t:0}));d.pages.forEach(p=>{by[p[0]].n++;if(TESTIMONY.test(p[4]))by[p[0]].t++});
+  $('#shipList').innerHTML=d.ships.map((s,i)=>`<button type="button" class="ship" data-xship="${i}"><span><b>${esc(shipShort(s.t))}</b><small>${esc(s.taken||'')}${s.taken?' · ':''}${by[i].n} pages · ${by[i].t} with sworn testimony</small></span><span class="go">Examine →</span></button>`).join('');
+  $('#askHint').textContent=aiKey()?'Usually 2 AI calls, a cent or two.':'Needs an AI key (AI settings, Archives tab).';renderInvHist()}
+function shipPack(i){const d=prize();const pg=d.pages.filter(p=>p[0]===i);const all=pg.reduce((a,p)=>a+p[4].length,0);const CAP=260000;let use=pg;
+  if(all>CAP){const pri=pg.filter(p=>TESTIMONY.test(p[4])||p[3]);let left=CAP-pri.reduce((a,p)=>a+p[4].length,0);const rest=pg.filter(p=>!pri.includes(p)).filter(p=>(left-=p[4].length)>0);const keep=new Set([...pri,...rest]);use=pg.filter(p=>keep.has(p))}
+  const text=use.map(p=>`[p.${p[1]}]\n${p[4]}`).join('\n\n');return{text,pages:use.length,of:pg.length}}
+async function xShip(i){const d=prize(),s=d.ships[i],box=$('#xOut');const pk=shipPack(i);const c=cache.get('x:'+i);
+  if(c){paintX(i,c);box.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  let costLine='';if(aiKey()){await loadModels();const m=pickModel({ctx:pk.text.length/3.5+6000});costLine=`About ${fmt$(estimate(pk.text.length,3000,m))} with ${esc(m.name)}.`}
+  box.innerHTML=`<div class="oracle"><div class="lbl">✦ Cross-examination · ${esc(shipShort(s.t))}</div><h3>${esc(s.t)}</h3><p class="small">${esc(s.hist)}</p><p>Sealed will read ${pk.pages} of ${pk.of} pages${pk.pages<pk.of?' (all sworn testimony and letters first)':''} and compare every witness. ${costLine}</p>${aiKey()?`<div class="row"><button class="btn ai" type="button" data-xrun="${i}"><span class="spark">✦</span>Cross-examine the crew</button></div>`:locked('Cross-examine')}</div>`;
+  box.scrollIntoView({block:'nearest',behavior:'smooth'})}
+async function xRun(i){const d=prize(),s=d.ships[i],box=$('#xOut');const pk=shipPack(i);box.innerHTML=busy('Reading every sworn statement on the '+shipShort(s.t),6);
+  try{const r=await aiCall({max:4500,ctxNeed:Math.ceil(pk.text.length/3.5)+6000,messages:[{role:'system',content:SYS+' For this task you also think like an Admiralty prize-court lawyer of the 1770s who knows the tricks: false or double papers, hidden owners, cargo meant for the enemy, crews coached to tell one story.'},{role:'user',content:`These are the transcribed papers of the captured ship ${s.t}.\nBackground: ${s.hist}\n\nPAPERS (each page starts with its page label like [p.12]):\n${pk.text}\n\nCompare what each witness swore with each other and with the ship's own papers. Return JSON: {"story":"3-4 sentences in plain English: what happened","witnesses":[{"name","role","says":"one line"}],"contradictions":[{"topic","a":{"who","says","page"},"b":{"who","says","page"},"why":"why it matters"}] (up to 8, only real conflicts, page = the number from the [p.X] label),"suspicious":[{"point","page"}] (up to 5 things a lawyer would press on),"verdict":"2 sentences: who is most likely hiding something and what. This is your opinion."}`}]});
+    const j=parseJ(r.text);const v={...j,model:r.model,cost:r.cost,at:Date.now()};cache.set('x:'+i,v);paintX(i,v)}
+  catch(e){box.innerHTML=fail(e,`<button class="btn small ai" type="button" data-xrun="${i}"><span class="spark">✦</span>Try again</button>`)}}
+const pgBtn=(i,p)=>p?`<button type="button" class="btn small" data-pzpage="${i}:${esc(String(p).replace(/^p\.?\s*/i,''))}">p. ${esc(String(p).replace(/^p\.?\s*/i,''))}</button>`:'';
+function paintX(i,v){const s=prize().ships[i];$('#xOut').innerHTML=`<div class="oracle"><div class="lbl">✦ Cross-examination · ${esc(shipShort(s.t))}</div>${v.story?`<h3>${esc(v.story)}</h3>`:''}
+  ${arr(v.contradictions).length?`<h4>Where the stories don't match</h4>${arr(v.contradictions).map(c=>`<div class="xrow"><h5>${esc(c.topic||'')}</h5><div class="vs"><div><b class="who">${esc((c.a||{}).who||'')}</b>${esc((c.a||{}).says||'')}<div class="row">${pgBtn(i,(c.a||{}).page)}</div></div><div><b class="who">${esc((c.b||{}).who||'')}</b>${esc((c.b||{}).says||'')}<div class="row">${pgBtn(i,(c.b||{}).page)}</div></div></div><p class="why">${esc(c.why||'')}</p></div>`).join('')}`:'<p>No clear contradictions between the witnesses.</p>'}
+  ${arr(v.suspicious).length?`<h4>What a lawyer would press on</h4><ul>${arr(v.suspicious).map(x=>`<li>${esc(x.point||'')} ${pgBtn(i,x.page)}</li>`).join('')}</ul>`:''}
+  ${arr(v.witnesses).length?`<h4>The witnesses</h4><ul>${arr(v.witnesses).map(w=>`<li><b>${esc(w.name||'')}</b>${w.role?', '+esc(w.role):''}: ${esc(w.says||'')}</li>`).join('')}</ul>`:''}
+  ${v.verdict?`<h4>Sealed's opinion</h4><p>${esc(v.verdict)}</p>`:''}${footNote(v,'Tap a page number to read the sworn words yourself.')}</div>`}
+
+/* ---------- 4. First reader: pages that exist only as photographs ---------- */
+const IAQ={whale:'collection:newbedfordwhalingmuseumlogbooksandjournals',diary:'mediatype:texts AND (subject:diaries OR subject:diary OR subject:correspondence OR subject:letters OR subject:manuscripts) AND date:[1500-01-01 TO 1930-12-31] AND NOT collection:newbedfordwhalingmuseumlogbooksandjournals'};
+const pageImg=(id,n,w=1600)=>`https://archive.org/download/${enc(id)}/page/n${n}_w${w}.jpg`;
+let FR=null;
+function frStatus(t){$('#frOut').innerHTML=`<div class="state" style="margin:6px 0"><span class="spin"></span>${esc(t)}</div>`}
+async function frRandom(kind){frStatus(kind==='whale'?'Pulling a logbook off the shelf…':'Pulling a diary off the shelf…');
+  try{let N=store.get('iaN:'+kind,0);if(!N||Date.now()-store.get('iaNat:'+kind,0)>6048e5){const d=await getJSON(`https://archive.org/advancedsearch.php?q=${enc(IAQ[kind])}&fl[]=identifier&rows=0&output=json`,null,30000);N=(d.response||{}).numFound||0;store.set('iaN:'+kind,N);store.set('iaNat:'+kind,Date.now())}
+    if(!N)throw new Error('none');const pg=1+Math.floor(Math.random()*Math.min(N,9000));const d=await getJSON(`https://archive.org/advancedsearch.php?q=${enc(IAQ[kind])}&fl[]=identifier&rows=1&page=${pg}&output=json`,null,30000);const id=(((d.response||{}).docs||[])[0]||{}).identifier;if(!id)throw new Error('none');await frOpen(id,null,kind)}
+  catch(e){$('#frOut').innerHTML=`<p class="small">The Internet Archive didn't answer. Try again in a moment.</p>`}}
+async function frOpen(id,n,kind){frStatus('Opening the volume…');
+  try{const m=await getJSON(`https://archive.org/metadata/${enc(id)}`,null,30000);const md=m.metadata||{};if(!md.identifier)throw new Error('missing');let count=+md.imagecount||0;
+    if(!count){const f=(m.files||[]).find(f=>/_jp2\.zip$|_jp2\.tar$/.test(f.name));count=f?0:0}
+    if(n==null)n=count>8?3+Math.floor(Math.random()*(count-6)):count>1?1:0;
+    FR={kind:kind||(/whal/i.test(JSON.stringify(md.collection||''))?'whale':'diary'),id,n,count,title:String(first(md.title)||id),date:String(first(md.date)||'').slice(0,10),creator:String(first(md.creator)||''),url:`https://archive.org/details/${enc(id)}/page/n${n}/mode/1up`};paintFR()}
+  catch(e){$('#frOut').innerHTML=`<p class="small">Couldn't open that item. Check the link or id, or try a random page.</p>`}}
+function frPhoto(file){if(!file)return;const fr=new FileReader();fr.onload=async()=>{const big=await shrink(fr.result,1800).catch(()=>fr.result);FR={kind:'photo',id:'photo',n:0,count:0,title:'Your photo, '+new Date().toLocaleDateString(),date:'',creator:'',url:'',data:big};paintFR()};fr.readAsDataURL(file)}
+function shrink(src,max,q=.85){return new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))}catch(e){rej(e)}};im.onerror=rej;im.src=src})}
+function frKey(){return FR.kind==='photo'?null:'fr:'+FR.id+':'+FR.n}
+function paintFR(){const f=FR;const src=f.kind==='photo'?f.data:pageImg(f.id,f.n);const c=frKey()&&cache.get(frKey());
+  $('#frOut').innerHTML=`<div class="reader"><div><div class="plate"><img id="frImg" src="${esc(src)}" alt="Page ${f.n+1} of ${esc(f.title)}" onerror="this.closest('.plate').innerHTML='<p class=small style=padding:20px>No photo for this page. Try the next one.</p>'"><div class="cap">${f.kind!=='photo'?`<span>Page ${f.n+1}${f.count?' of '+f.count:''}</span>`:''}<span>Photo only, no typed text</span></div></div>
+   <div class="row">${f.kind!=='photo'?`<button class="btn small" type="button" data-frnav="-1" ${f.n<=0?'disabled':''}>← Page</button><button class="btn small" type="button" data-frnav="1" ${f.count&&f.n>=f.count-1?'disabled':''}>Page →</button><button class="btn small" type="button" data-frrand="${f.kind}">Another random</button><a class="btn small" href="${esc(f.url)}" target="_blank" rel="noopener">Internet Archive ↗</a>`:''}</div></div>
+   <div><h2 style="margin:0;font:400 26px/1.15 var(--display)">${esc(f.title)}</h2><p class="small" style="margin:4px 0 0">${esc([f.date,f.creator].filter(Boolean).join(' · '))}</p>
+   <div id="frRes">${c?'':`<div class="row" style="margin-top:14px"><button class="btn ai" type="button" data-frread><span class="spark">✦</span>Be the first to read it</button></div><p class="hint" style="margin-top:8px">${aiKey()?'Reads the handwriting, line by line. Usually a cent or less.':'Needs an AI key (AI settings, Archives tab). You can still zoom and read it yourself.'}</p>`}</div></div></div>`;
+  if(c)paintFRres(c);const im=$('#frImg');im&&im.addEventListener('click',()=>{if(f.kind!=='photo')open(src,'_blank','noopener')})}
+async function frRead(){const f=FR;if(!f)return;const box=$('#frRes');if(!aiKey()){box.innerHTML=locked('First reader');return}
+  box.innerHTML=busy('Reading the handwriting',7);let img=f.kind==='photo'?f.data:pageImg(f.id,f.n);let thumb='';
+  if(f.kind!=='photo'){try{const b=await (await fetch(img)).blob();const u=URL.createObjectURL(b);img=await shrink(u,1800);thumb=await shrink(u,180,.7);URL.revokeObjectURL(u)}catch(e){/* send the link instead; the AI service fetches it */}}else{thumb=await shrink(f.data,180,.7).catch(()=>'')}
+  const what=f.kind==='whale'?'a page from a handwritten whaling logbook or journal (New Bedford Whaling Museum)':f.kind==='photo'?'a photo the user took of an old document':'a page from a handwritten diary or letter book';
+  try{const r=await aiCall({vision:true,max:3500,messages:[{role:'system',content:SYS},{role:'user',content:[{type:'text',text:`This is ${what}${f.kind!=='photo'?`: page ${f.n+1} of "${f.title}"${f.date?' ('+f.date+')':''}`:''}.\nTranscribe every word you can read, line by line, keeping the original spelling and abbreviations. Write [illegible] for words you can't read and put [?] after uncertain words. If the page is blank, a cover or printed, say so.\nReturn JSON: {"transcription":"the text, with line breaks","confidence":"high, medium or low","what_it_is":"one line, e.g. daily log entries for 12-14 March 1851","date_on_page":"date written on the page, or empty","summary":"2-3 plain-English sentences on what happens on this page","notable":["up to 5 things a researcher would care about: names, places, ships spoken, whales taken, deaths, storms, punishments, drawings, stamps"],"leads":["2-4 search phrases"]}`},{type:'image_url',image_url:{url:img}}]}]});
+    const j=parseJ(r.text);const v={...j,model:r.model,cost:r.cost,at:Date.now()};if(frKey())cache.set(frKey(),v);
+    const rid=f.kind==='photo'?'photo:'+Date.now():'ia:'+f.id+':'+f.n;const R=store.get('readings',[]).filter(x=>x.id!==rid);
+    R.unshift({id:rid,title:f.kind==='photo'?f.title:`${f.title}, page ${f.n+1}`,meta:[v.date_on_page||f.date,v.what_it_is].filter(Boolean).join(' · '),text:`${v.transcription||''}${v.summary?'\n\n— Summary: '+v.summary:''}`,url:f.url,thumb:thumb||(f.kind!=='photo'?pageImg(f.id,f.n,200):''),at:Date.now(),kind:f.kind});
+    while(JSON.stringify(R).length>1500000)R.pop();store.set('readings',R);v.rid=rid;if(FR===f)paintFRres(v);toast('Saved to your first readings')}
+  catch(e){if(FR===f)box.innerHTML=fail(e,'<button class="btn small ai" type="button" data-frread><span class="spark">✦</span>Try again</button>')}}
+function paintFRres(v){const box=$('#frRes');if(!box)return;box.innerHTML=`<div class="oracle"><div class="lbl">✦ First reading${v.confidence?' · '+esc(v.confidence)+' confidence':''}</div>${v.what_it_is?`<h3>${esc(v.what_it_is)}</h3>`:''}${v.summary?`<p>${esc(v.summary)}</p>`:''}
+  ${arr(v.notable).length?`<h4>Worth noticing</h4><ul>${arr(v.notable).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  <h4>Transcription</h4><pre class="transcript">${esc(v.transcription||'')}</pre>${arr(v.leads).length?`<h4>Search for more</h4>${leadChips(v.leads)}`:''}
+  <div class="row"><button class="btn small" type="button" data-copytr>Copy transcription</button>${v.rid?`<button class="btn small" type="button" data-savereading="${esc(v.rid)}">Save to case file</button>`:''}</div>${footNote(v,'Handwriting reading is never perfect. Compare it with the photo.')}</div>`;box.dataset.text=v.transcription||''}
+function readingItem(r,ts=[]){return{key:'mine:'+r.id,src:'mine',title:r.title,meta:r.meta,snipHtml:hl(snip(r.text,ts),ts),snipText:snip(r.text,ts),thumb:r.thumb||'',tags:[['You read it first',1]],url:r.url||'',read:{type:'mine',id:r.id}}}
+function renderReadings(){const R=store.get('readings',[]);$('#readingsWrap').hidden=!R.length;$('#readings').innerHTML=R.map(r=>`<div class="rd"><button type="button" data-rdopen="${esc(r.id)}" style="all:unset;cursor:pointer;display:contents">${r.thumb?`<img src="${esc(r.thumb)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<span><b>${esc(r.title)}</b><small>${esc(r.meta||'')} · read ${esc(new Date(r.at).toLocaleDateString())}</small><p>${esc(r.text)}</p></span></button><span></span><div class="row" style="margin-top:0"><button class="btn small" type="button" data-rdopen="${esc(r.id)}">Read</button><button class="btn small" type="button" data-rmread="${esc(r.id)}">Remove</button></div></div>`).join('')}
+
+/* ---------- settings, meter, clicks ---------- */
+function paintMeter(){const m=$('#aiMeter');if(!m)return;const s=store.get('spend',{t:0,n:0});const md=aiKey()?pickModel({}):null;m.innerHTML=`<span>Key: <b>${aiKey()?'saved on this device':'none'}</b></span><span>AI spend here: <b>${fmt$(s.t)}</b> over <b>${s.n}</b> answers</span>${md?`<span>Model: <b>${esc(md.name)}</b></span>`:''}`}
+async function renderAISettings(){$('#orKey').value=aiKey();paintMeter();await loadModels();const sel=$('#orModel');const cur_=store.get('ormodel','');
+  const pref=PREF.map(id=>MODELS.find(m=>m.id===id)).filter(Boolean);const L=pref.concat(MODELS.filter(m=>m.pin>0&&!PREF.includes(m.id)&&!/^~/.test(m.id)&&/^(google|openai|anthropic|mistralai|qwen|meta-llama|deepseek|x-ai)\//.test(m.id)).sort((a,b)=>a.pin-b.pin).slice(0,40));sel.innerHTML=`<option value="">Automatic (cheapest good reader)</option>`+L.map(m=>`<option value="${esc(m.id)}"${m.id===cur_?' selected':''}>${esc(m.name)} · $${(m.pin*1e6).toFixed(2)}/M tokens in${m.vis?' · reads images':''}</option>`).join('');paintMeter()}
+function aiInit(){$('#saveOr').addEventListener('click',()=>{store.set('orkey',$('#orKey').value.trim());toast(aiKey()?'Key saved on this device':'Key cleared');renderAISettings()});
+  $('#dropOr').addEventListener('click',()=>{store.set('orkey','');$('#orKey').value='';toast('Key removed');paintMeter()});
+  $('#testOr').addEventListener('click',async()=>{const k=$('#orKey').value.trim()||aiKey();if(!k){toast('Paste a key first');return}
+    try{const r=await fetch(OR+'/key',{headers:{Authorization:'Bearer '+k}});const d=await r.json().catch(()=>({}));if(!r.ok)throw 0;const x=d.data||{};toast('Key works'+(x.limit!=null?` · $${(+x.limit-(+x.usage||0)).toFixed(2)} left`:x.usage!=null?` · $${(+x.usage).toFixed(2)} used`:''))}catch(e){toast('That key didn\'t work')}});
+  $('#orModel').addEventListener('change',e=>{store.set('ormodel',e.target.value);paintMeter();toast(e.target.value?'Model set':'Model on Automatic')});
+  $('#askGo').addEventListener('click',()=>{const q=$('#askQ').value.trim();if(!q){$('#askQ').focus();return}investigate({q})});
+  $('#frWhale').addEventListener('click',()=>frRandom('whale'));$('#frDiary').addEventListener('click',()=>frRandom('diary'));
+  $('#frFile').addEventListener('change',e=>{frPhoto(e.target.files&&e.target.files[0]);e.target.value=''});
+  $('#frOpen').addEventListener('click',()=>{const v=$('#frId').value.trim();const m=v.match(/archive\.org\/(?:details|download)\/([^/?#\s]+)(?:\/page\/n(\d+))?/)||v.match(/^([A-Za-z0-9._-]+)$/);if(!m){toast('Paste an Internet Archive link or id');return}frOpen(m[1],m[2]!=null?+m[2]:null)})}
+function aiClick(t){
+  if(t.hasAttribute('data-sense')){sense();return true}
+  if(t.hasAttribute('data-thread')){const it=sheetItem;if(!it)return true;const text=sheetText;closeSheet();investigate({q:'Pull the thread: '+it.title,letter:{title:it.title,src:it.src,text}});return true}
+  if(t.hasAttribute('data-addkey')){closeSheet();go('archives');setTimeout(()=>{const k=$('#orKey');k.scrollIntoView({block:'center',behavior:'smooth'});k.focus()},250);return true}
+  if(t.dataset.cite){const el=$('#ev-'+t.dataset.cite);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}return 'prevent'}
+  if(t.dataset.xship){xShip(+t.dataset.xship);return true}
+  if(t.dataset.xrun){xRun(+t.dataset.xrun);return true}
+  if(t.dataset.pzpage){const [i,p]=t.dataset.pzpage.split(':');const d=prize();const j=d.pages.findIndex(x=>x[0]===+i&&String(x[1])===String(p).trim());if(j>=0)read(prizeItem(j,[]));else toast('Page '+p+' not found');return true}
+  if(t.hasAttribute('data-frread')){frRead();return true}
+  if(t.dataset.frnav){FR.n=Math.max(0,FR.n+ +t.dataset.frnav);FR.url=`https://archive.org/details/${enc(FR.id)}/page/n${FR.n}/mode/1up`;paintFR();return true}
+  if(t.dataset.frrand){frRandom(t.dataset.frrand);return true}
+  if(t.dataset.rdopen){const r=store.get('readings',[]).find(x=>x.id===t.dataset.rdopen);if(r)read(readingItem(r));return true}
+  if(t.dataset.rmread){store.set('readings',store.get('readings',[]).filter(x=>x.id!==t.dataset.rmread));renderReadings();toast('Removed');return true}
+  if(t.dataset.savereading){const r=store.get('readings',[]).find(x=>x.id===t.dataset.savereading);if(r){const it=readingItem(r);ITEMS[it.key]=it;if(!saved(it.key))saveToggle(it.key);else toast('Already in your case file')}return true}
+  if(t.hasAttribute('data-copytr')){copy(($('#frRes')||{}).dataset.text||'');return true}
+  if(t.dataset.invopen){const x=store.get('inv',[]).find(v=>String(v.id)===t.dataset.invopen);if(x){$('#askQ').value=x.q;paintInv(x);$('#invOut').scrollIntoView({block:'start',behavior:'smooth'})}return true}
+  return false}
+
 /* ---------- routing ---------- */
-function go(v){if(!['search','case','archives'].includes(v))v='search';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.go===v));$('#fab').hidden=v!=='search';
-  if(v==='case')renderCase();if(v==='archives')renderArch();if(location.hash!=='#'+v)setHash(v);window.scrollTo(0,0)}
-addEventListener('hashchange',()=>go(location.hash.slice(1)));
+function go(v){if(!['search','ask','read','case','archives'].includes(v))v='search';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.go===v));$('#fab').hidden=v!=='search';
+  if(v==='case')renderCase();if(v==='archives'){renderArch();renderAISettings()}if(v==='ask')renderAsk();if(v==='read')renderReadings();if(location.hash!=='#'+v)setHash(v);window.scrollTo(0,0)}
+addEventListener('hashchange',()=>{if($('#sheet').classList.contains('on'))closeSheet();go(location.hash.slice(1))});
 
 /* ---------- events ---------- */
 $('#form').addEventListener('submit',e=>{e.preventDefault();$('#q').blur();search($('#q').value)});
 document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
   if(t.dataset.go){e.preventDefault();go(t.dataset.go);return}
   if(t.dataset.src){const id=t.dataset.src;on=on.includes(id)?on.filter(x=>x!==id):SOURCES.map(s=>s.id).filter(x=>x===id||on.includes(x));if(!on.length)on=[id];store.set('sources',on);renderChips();if(cur.q)search(cur.q);return}
-  if(t.dataset.idea){search(t.dataset.idea);return}
+  if(t.dataset.idea){closeSheet();go('search');search(t.dataset.idea);return}
   if(t.dataset.more){const r=cur.res[t.dataset.more];r.pg++;r.show=r.items.length+10;runSrc(t.dataset.more);return}
   if(t.dataset.show){const r=cur.res[t.dataset.show];r.show+=10;paint(t.dataset.show);return}
   if(t.dataset.retry){runSrc(t.dataset.retry);return}
@@ -478,6 +830,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
   if(t.dataset.pz){read(prizeItem(+t.dataset.pz,terms(cur.q)));$('#shBody').scrollTop=0;return}
   if(t.dataset.save){if(!ITEMS[t.dataset.save]){const x=caseFile.find(c=>c.key===t.dataset.save);if(x)ITEMS[x.key]={...x,snipText:x.snip}}saveToggle(t.dataset.save);return}
   if(t.hasAttribute('data-copytext')){copy(sheetText||$('#shBody').innerText);return}
+  if(aiClick(t,e))return;
 });
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.note;if(!k)return;const x=caseFile.find(c=>c.key===k);if(x){x.note=e.target.value;store.set('case',caseFile)}});
 $('#copyCase').addEventListener('click',()=>copy(caseFile.map(x=>`${x.title}\n${(SRC[x.src]||{}).name||''}${x.meta?' · '+x.meta:''}\n${x.url}\n${x.snip?x.snip+'\n':''}${x.note?'Notes: '+x.note+'\n':''}`).join('\n')));
@@ -489,9 +842,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 
 /* ---------- start ---------- */
 {let sb=false;try{sb=window.origin==='null'||/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname)}catch(e){sb=true}$('#boxed').hidden=!sb}
-renderChips();countCase();go(location.hash.slice(1)||'search');
+renderChips();countCase();aiInit();go(location.hash.slice(1)||'search');
 const last=store.get('lastq','');if(last)$('#q').value=last;
 }
-</script>
-</body>
-</html>
+</script></body></html>
