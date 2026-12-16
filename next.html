@@ -210,6 +210,7 @@ form.search .btn{min-height:52px;padding:0 22px;border-radius:15px}
 .sheet .ctx{font-size:14px;color:#4b4236;background:rgba(60,45,25,.06);border-radius:12px;padding:11px 13px;margin:0 0 14px}
 .sheet .text{font:400 19px/1.65 var(--read);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 .sheet .oracle{background:#1b1814;color:var(--ink);border-color:rgba(233,195,123,.3)}
+.sheet .locked{background:#1b1814;color:#ddd3c0;border:1px solid rgba(233,195,123,.3)}
 .sheet .foot{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--paperLine)}
 .sheet .foot .sp{flex:1}
 dl.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0 0 12px;font-size:14.5px}
@@ -620,13 +621,13 @@ function renderArch(){$('#archList').innerHTML=ARCH.map(([h,p,rows])=>`<h2 class
    ===================================================================== */
 const OR='https://openrouter.ai/api/v1';
 const PREF=['google/gemini-3.5-flash','google/gemini-3-flash-preview','google/gemini-3.5-flash-lite','google/gemini-3.1-flash-lite','google/gemini-2.5-flash','google/gemini-2.0-flash-001','openai/gpt-4o-mini'];
-let MODELS=store.get('models',[]);
+let MODELS=store.get('models2',[]);
 const aiKey=()=>store.get('orkey','');
 class AIErr extends Error{constructor(kind,msg){super(msg||kind);this.kind=kind}}
 const fmt$=x=>!x?'$0.00':x<0.01?'under 1¢':'$'+x.toFixed(x<1?3:2);
 async function loadModels(force){if(MODELS.length&&!force&&Date.now()-store.get('modelsAt',0)<864e5)return MODELS;
-  try{const d=await getJSON(OR+'/models',null,20000);const L=(d.data||[]).map(m=>{const a=m.architecture||{};return{id:m.id,name:m.name||m.id,pin:+((m.pricing||{}).prompt)||0,pout:+((m.pricing||{}).completion)||0,ctx:m.context_length||0,vis:(a.input_modalities||[]).includes('image')||/image/.test(a.modality||'')}}).filter(m=>m.pin>=0&&m.pout>=0);
-    if(L.length){MODELS=L;store.set('models',MODELS);store.set('modelsAt',Date.now())}}catch(e){}return MODELS}
+  try{const d=await getJSON(OR+'/models',null,20000);const L=(d.data||[]).map(m=>{const a=m.architecture||{};return{id:m.id,name:m.name||m.id,pin:+((m.pricing||{}).prompt)||0,pout:+((m.pricing||{}).completion)||0,ctx:m.context_length||0,vis:(a.input_modalities||[]).includes('image')||/image/.test(a.modality||''),txt:!a.output_modalities||a.output_modalities.join()==='text'}}).filter(m=>m.pin>=0&&m.pout>=0&&m.txt&&!/:batch$/.test(m.id));
+    if(L.length){MODELS=L;store.set('models2',MODELS);store.set('modelsAt',Date.now())}}catch(e){}return MODELS}
 function pickModel(need={}){const fits=m=>m&&(!need.vision||m.vis)&&(!need.ctx||!m.ctx||m.ctx>=need.ctx);const byId=id=>MODELS.find(m=>m.id===id);
   const mine=store.get('ormodel','');if(mine){const m=byId(mine);if(!MODELS.length||fits(m))return m||{id:mine,name:mine,pin:0,pout:0,vis:true}}
   for(const id of PREF){const m=byId(id);if(fits(m))return m}
@@ -635,7 +636,7 @@ function pickModel(need={}){const fits=m=>m&&(!need.vision||m.vis)&&(!need.ctx||
 function addSpend(c){const s=store.get('spend',{t:0,n:0});s.t+=c||0;s.n++;store.set('spend',s);paintMeter()}
 const estimate=(chars,outTok,m)=>Math.max(0,chars/3.6*(m.pin||0)+outTok*(m.pout||0));
 async function aiCall(o){const key=aiKey();if(!key)throw new AIErr('nokey');await loadModels();const m=pickModel({vision:o.vision,ctx:o.ctxNeed});
-  const body={model:m.id,messages:o.messages,max_tokens:o.max||2000,temperature:o.temp??0.2,usage:{include:true}};let r,d={};
+  const body={model:m.id,messages:o.messages,max_tokens:(o.max||2000)+4000,temperature:o.temp??0.2,reasoning:{effort:'low',exclude:true},usage:{include:true}};let r,d={};
   try{r=await fetch(OR+'/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','HTTP-Referer':'https://7itb7.github.io/sealed/','X-Title':'Sealed'},body:JSON.stringify(body),signal:o.signal})}catch(e){if(e&&e.name==='AbortError')throw e;throw new AIErr('net')}
   try{d=await r.json()}catch(e){}
   if(!r.ok||d.error){const c=r.status,msg=String((d.error&&(d.error.message||d.error.code))||'');throw new AIErr(c===401||c===403&&/key/i.test(msg)?'badkey':c===402?'credits':c===429?'busy':/context|too long|maximum|tokens/i.test(msg)?'toolong':'other',msg)}
@@ -781,7 +782,7 @@ function renderReadings(){const R=store.get('readings',[]);$('#readingsWrap').hi
 /* ---------- settings, meter, clicks ---------- */
 function paintMeter(){const m=$('#aiMeter');if(!m)return;const s=store.get('spend',{t:0,n:0});const md=aiKey()?pickModel({}):null;m.innerHTML=`<span>Key: <b>${aiKey()?'saved on this device':'none'}</b></span><span>AI spend here: <b>${fmt$(s.t)}</b> over <b>${s.n}</b> answers</span>${md?`<span>Model: <b>${esc(md.name)}</b></span>`:''}`}
 async function renderAISettings(){$('#orKey').value=aiKey();paintMeter();await loadModels();const sel=$('#orModel');const cur_=store.get('ormodel','');
-  const L=MODELS.filter(m=>m.pin>0).sort((a,b)=>a.pin-b.pin);sel.innerHTML=`<option value="">Automatic (cheapest good reader)</option>`+L.map(m=>`<option value="${esc(m.id)}"${m.id===cur_?' selected':''}>${esc(m.name)} · $${(m.pin*1e6).toFixed(2)}/M words in${m.vis?' · reads images':''}</option>`).join('');paintMeter()}
+  const pref=PREF.map(id=>MODELS.find(m=>m.id===id)).filter(Boolean);const L=pref.concat(MODELS.filter(m=>m.pin>0&&!PREF.includes(m.id)&&!/^~/.test(m.id)&&/^(google|openai|anthropic|mistralai|qwen|meta-llama|deepseek|x-ai)\//.test(m.id)).sort((a,b)=>a.pin-b.pin).slice(0,40));sel.innerHTML=`<option value="">Automatic (cheapest good reader)</option>`+L.map(m=>`<option value="${esc(m.id)}"${m.id===cur_?' selected':''}>${esc(m.name)} · $${(m.pin*1e6).toFixed(2)}/M tokens in${m.vis?' · reads images':''}</option>`).join('');paintMeter()}
 function aiInit(){$('#saveOr').addEventListener('click',()=>{store.set('orkey',$('#orKey').value.trim());toast(aiKey()?'Key saved on this device':'Key cleared');renderAISettings()});
   $('#dropOr').addEventListener('click',()=>{store.set('orkey','');$('#orKey').value='';toast('Key removed');paintMeter()});
   $('#testOr').addEventListener('click',async()=>{const k=$('#orKey').value.trim()||aiKey();if(!k){toast('Paste a key first');return}
@@ -791,11 +792,11 @@ function aiInit(){$('#saveOr').addEventListener('click',()=>{store.set('orkey',$
   $('#frWhale').addEventListener('click',()=>frRandom('whale'));$('#frDiary').addEventListener('click',()=>frRandom('diary'));
   $('#frFile').addEventListener('change',e=>{frPhoto(e.target.files&&e.target.files[0]);e.target.value=''});
   $('#frOpen').addEventListener('click',()=>{const v=$('#frId').value.trim();const m=v.match(/archive\.org\/(?:details|download)\/([^/?#\s]+)(?:\/page\/n(\d+))?/)||v.match(/^([A-Za-z0-9._-]+)$/);if(!m){toast('Paste an Internet Archive link or id');return}frOpen(m[1],m[2]!=null?+m[2]:null)})}
-function aiClick(t,e){
+function aiClick(t){
   if(t.hasAttribute('data-sense')){sense();return true}
   if(t.hasAttribute('data-thread')){const it=sheetItem;if(!it)return true;const text=sheetText;closeSheet();investigate({q:'Pull the thread: '+it.title,letter:{title:it.title,src:it.src,text}});return true}
   if(t.hasAttribute('data-addkey')){closeSheet();go('archives');setTimeout(()=>{const k=$('#orKey');k.scrollIntoView({block:'center',behavior:'smooth'});k.focus()},250);return true}
-  if(t.dataset.cite){const el=$('#ev-'+t.dataset.cite);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}e.preventDefault();return true}
+  if(t.dataset.cite){const el=$('#ev-'+t.dataset.cite);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}return 'prevent'}
   if(t.dataset.xship){xShip(+t.dataset.xship);return true}
   if(t.dataset.xrun){xRun(+t.dataset.xrun);return true}
   if(t.dataset.pzpage){const [i,p]=t.dataset.pzpage.split(':');const d=prize();const j=d.pages.findIndex(x=>x[0]===+i&&String(x[1])===String(p).trim());if(j>=0)read(prizeItem(j,[]));else toast('Page '+p+' not found');return true}
@@ -812,7 +813,7 @@ function aiClick(t,e){
 /* ---------- routing ---------- */
 function go(v){if(!['search','ask','read','case','archives'].includes(v))v='search';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.go===v));$('#fab').hidden=v!=='search';
   if(v==='case')renderCase();if(v==='archives'){renderArch();renderAISettings()}if(v==='ask')renderAsk();if(v==='read')renderReadings();if(location.hash!=='#'+v)setHash(v);window.scrollTo(0,0)}
-addEventListener('hashchange',()=>go(location.hash.slice(1)));
+addEventListener('hashchange',()=>{if($('#sheet').classList.contains('on'))closeSheet();go(location.hash.slice(1))});
 
 /* ---------- events ---------- */
 $('#form').addEventListener('submit',e=>{e.preventDefault();$('#q').blur();search($('#q').value)});
@@ -844,6 +845,4 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 renderChips();countCase();aiInit();go(location.hash.slice(1)||'search');
 const last=store.get('lastq','');if(last)$('#q').value=last;
 }
-</script>
-</body>
-</html>
+</script></body></html>
