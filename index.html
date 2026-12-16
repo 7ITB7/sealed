@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b0d">
 <title>Sealed: the unread archive</title>
-<meta name="description" content="Search seized letters, sailors' logbooks and unsolved ciphers from eight archives at once, and be the first to read pages nobody has typed up.">
+<meta name="description" content="Search seized letters, sailors' logbooks and unsolved ciphers from 23 sources at once, and be the first to read pages nobody has typed up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:16p
 .brand{display:flex;align-items:center;gap:11px;text-decoration:none}
 .brand b{font:400 29px/1 var(--display);letter-spacing:-.01em}
 .brand small{display:block;color:var(--mute);font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin-top:3px}
-nav.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:rgba(18,20,23,.82);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line2);border-radius:22px;padding:5px;box-shadow:0 18px 40px -12px rgba(0,0,0,.8)}
+nav.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;background:rgba(18,20,23,.82);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line2);border-radius:22px;padding:5px;box-shadow:0 18px 40px -12px rgba(0,0,0,.8)}
 nav.tabs button{background:none;border:0;min-height:54px;border-radius:17px;color:var(--mute);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:background .25s,color .25s;letter-spacing:.01em}
 nav.tabs button svg{width:21px;height:21px}
 nav.tabs button[aria-selected=true]{color:var(--ink);background:var(--glass2)}
@@ -247,6 +247,33 @@ dl.kv dt{color:var(--paperMute)}dl.kv dd{margin:0;overflow-wrap:anywhere}
 .boxed{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#2a1110;border:1px solid #6d241c;font-size:14px;color:#ffd9d3}.boxed a{color:#fff;font-weight:700}
 .toast{position:fixed;z-index:60;left:50%;bottom:calc(160px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);color:var(--paperInk);border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
+/* scanner */
+.chips.left{justify-content:flex-start;margin:8px 0 0}
+h2.sm,h3.sm{font:600 13px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:20px 0 4px}
+.sheet h3.sm{color:var(--paperMute)}
+.scrow{display:grid;grid-template-columns:minmax(0,1fr) 6.5em 6.5em 7em;gap:10px;margin-top:14px;align-items:end}
+@media(max-width:640px){.scrow{grid-template-columns:repeat(3,minmax(0,1fr))}.scrow .wide{grid-column:1/-1}}
+.scrow label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.scrow input,.scrow select{min-height:46px;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.3);color:var(--ink);padding:0 12px;font-size:16px;width:100%}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--wax)}
+.prog{margin-top:14px}.prog .bar{height:8px;border-radius:99px;background:var(--glass2);overflow:hidden}.prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--wax),var(--gold),#8fb3ff);transition:width .4s}
+.prog p{margin:8px 0 0;font-size:14px;color:var(--mute);overflow-wrap:anywhere}.prog b{color:var(--ink)}
+.fbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+.fh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.score{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(60,45,25,.12) 0);position:relative}
+.score::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--paper)}
+.score b{position:relative;font:400 22px/1 var(--display)}
+ol.ev{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:14px;line-height:1.45}
+ol.ev li{background:rgba(60,45,25,.07);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
+ol.ev.big{font-size:15px}ol.ev.big li{background:rgba(60,45,25,.07)}
+ol.ev .lab{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:99px;padding:1px 8px;margin-right:4px;background:var(--k);color:#14201b}
+ol.ev mark,.sheet .text mark{background:#f4d9a8;color:inherit;border-radius:3px}
+ol.ev .btn.small{min-height:34px;margin-left:6px;background:#e7e0d0;border-color:rgba(60,45,25,.14);color:var(--paperInk)}
+.nv{border-top:1px solid var(--paperLine);padding:10px 0}.nv h3{margin:0;font:400 22px/1.2 var(--display)}.nv ul{margin:6px 0;padding-left:18px;font-size:14px}.nv a{color:#1d5aa6}
+@media(max-width:640px){.sheet .foot{gap:6px}.sheet .foot .btn{min-height:42px;padding:0 12px;font-size:14px}.sheet .foot .sp{display:none}}
+.sheet .body .btn.small{background:#e7e0d0;border-color:rgba(60,45,25,.14);color:var(--paperInk)}
+@media(max-width:640px){.sheet .foot{gap:6px}.sheet .foot .btn{min-height:42px;padding:0 12px;font-size:14px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -260,6 +287,7 @@ dl.kv dt{color:var(--paperMute)}dl.kv dd{margin:0;overflow-wrap:anywhere}
     </a>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button role="tab" id="t-search" data-go="search" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</button>
+      <button role="tab" id="t-scan" data-go="scan" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3"/><path d="M7 12h10"/><circle cx="12" cy="12" r="3.5"/></svg>Scanner</button>
       <button role="tab" id="t-ask" data-go="ask" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Investigate</button>
       <button role="tab" id="t-read" data-go="read" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>First reader</button>
       <button role="tab" id="t-case" data-go="case" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h18v13H3z"/><path d="M8 7V4h8v3"/></svg><span>Case file<span class="count" id="caseCount" hidden>0</span></span></button>
@@ -297,7 +325,7 @@ dl.kv dt{color:var(--paperMute)}dl.kv dd{margin:0;overflow-wrap:anywhere}
         <path class="crack" d="M181 70l-3 14 5 9-4 12 4 10-3 14 2 16" fill="none" stroke="#3a0805" stroke-width="2"/>
       </svg>
       <h1>The letters <em>nobody</em> has read</h1>
-      <p class="lede">Seized mail, sailors' logbooks, soldiers' letters and unsolved ciphers, searched all at once. Then read what's never been typed up.</p>
+      <p class="lede">Seized mail, logbooks, unsolved ciphers, forgotten newspapers, never-cited science and defense reports, searched all at once. Then read what's never been typed up.</p>
       <form class="search" id="form" role="search">
         <svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
         <label class="sr" for="q">Search the archives</label>
@@ -373,6 +401,24 @@ dl.kv dt{color:var(--paperMute)}dl.kv dd{margin:0;overflow-wrap:anywhere}
     <div id="caseList" style="margin-top:14px"></div>
   </section>
 
+  <!-- SCANNER -->
+  <section class="view page" id="v-scan" role="tabpanel" aria-labelledby="t-scan">
+    <h1>Scanner</h1>
+    <p class="lede">Sealed asks each archive for the documents almost nobody has opened, reads every word, and flags codes, mathematics and technology. Free. No AI needed.</p>
+    <h2 class="sm">Hunt for</h2><div class="chips left" id="tgChips"></div>
+    <h2 class="sm">Dig in</h2><div class="chips left" id="scSrc"></div>
+    <div class="scrow">
+      <label class="wide">Narrow it (optional)<input id="scTopic" placeholder="Tesla, comet, Napoleon…" autocomplete="off"></label>
+      <label>From<input id="scFrom" type="number" inputmode="numeric" value="1500"></label>
+      <label>To<input id="scTo" type="number" inputmode="numeric" value="1979"></label>
+      <label>How many<select id="scDepth"><option>20</option><option selected>40</option><option>80</option><option>150</option></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="scLeast" checked> Least-opened first</label>
+    <div class="field"><button class="btn primary" id="scGo">Start scanning</button><button class="btn" id="scStop" hidden>Stop</button></div>
+    <div class="prog" id="scProg" hidden><div class="bar"><i id="scBar"></i></div><p id="scMsg" aria-live="polite"></p></div>
+    <div id="scFinds"></div>
+  </section>
+
   <!-- ARCHIVES -->
   <section class="view page" id="v-archives" role="tabpanel" aria-labelledby="t-archives">
     <h1>The archives</h1>
@@ -392,6 +438,9 @@ dl.kv dt{color:var(--paperMute)}dl.kv dd{margin:0;overflow-wrap:anywhere}
     <h2 class="grp">Europeana key</h2>
     <p>Europeana's shared demo key works, but it is rate-limited. A free personal key from pro.europeana.eu keeps the WWI search fast.</p>
     <div class="field"><label class="sr" for="ekey">Europeana API key</label><input id="ekey" placeholder="Europeana API key (optional)"><button class="btn small" id="saveKey">Save key</button></div>
+    <h2 class="grp">Smithsonian key</h2>
+    <p>The Smithsonian's shared key runs out fast. A free key from api.data.gov/signup (instant, email only) makes it work every time.</p>
+    <div class="field"><label class="sr" for="sikey">Smithsonian (api.data.gov) key</label><input id="sikey" placeholder="api.data.gov key (optional)"><button class="btn small" id="saveSiKey">Save key</button></div>
     <h2 class="grp">Credits and licences</h2>
     <div id="credits" class="small"></div>
     <p class="small" style="margin-top:18px">Prefer the old look? <a href="classic.html">Open Sealed classic</a>.</p>
@@ -479,10 +528,52 @@ const SOURCES=[
   async run(q,pg){const ts=terms(q);const R=store.get('readings',[]);if(!ts.length)return{total:0,items:[]};const hits=[];for(const r of R){const L=(r.title+' '+r.text).toLowerCase();let sc=0,ok=true;for(const t of ts){const n=L.split(t).length-1;if(!n){ok=false;break}sc+=n}if(ok)hits.push([r,sc])}
    hits.sort((a,b)=>b[1]-a[1]);return{total:hits.length,items:hits.slice(pg*10,pg*10+10).map(([r])=>readingItem(r,ts))}}}
 ];
+/* ---------- archives added for the scanner (all free, all callable from the browser) ---------- */
+const IAX=(id,name,sub,c,glyph,filter,tags=[])=>({id,name,sub,c,glyph,kind:'cat',ia:filter,
+  async run(q,pg,sig){return iaRun(`${filter} AND (${q})`,q,pg,sig,id,tags)}});
+const newsFT=u=>{try{const x=new URL(u);const seg=x.searchParams.get('segment');return seg?`https://tile.loc.gov/text-services/word-coordinates-service?segment=${enc(seg)}&format=alto_xml&full_text=1`:''}catch(e){return''}};
+function newsItem(r,ts){const paper=tcase(String(first(r.partof_title)||first(r.title)||'Newspaper').replace(/\s*\[microfilm reel\]/i,'').replace(/\s+\d{4}-\d{4}$/,''));const desc=String(first(r.description)||'');const pg=parseInt(first(r.number_page)||'',10);
+  const ft=newsFT(r.word_coordinates_url||(r.image_url||[]).find(u=>/word-coordinates/.test(u))||'');
+  return{key:'news:'+String(r.id||r.url).replace(/[?&]q=.*$/,''),src:'news',title:paper,meta:[r.date,pg?'page '+pg:''].filter(Boolean).join(' · '),snipHtml:hl(snip(desc,ts),ts),snipText:snip(desc,ts),thumb:((r.image_url||[])[0]||'').split('#')[0],tags:[['Every word, read by machine']],url:String(r.url||r.id||'').replace(/^http:/,'https:').replace(/[?&]q=[^&]*/,''),read:ft?{type:'news',ft}:null,year:parseInt(r.date,10)||0}}
+const MORE_SOURCES=[
+ {id:'news',name:'Old newspapers',sub:'Over 20 million US newspaper pages, 1700s–1963, every word read by machine (Library of Congress, Chronicling America). Most pages were never looked at again.',c:'#ffb86b',glyph:'N',kind:'text',scan:1,
+  async run(q,pg,sig){const d=await getJSON(`https://www.loc.gov/collections/chronicling-america/?q=${enc(q)}&fo=json&c=10&sp=${pg+1}&at=results,pagination`,sig,60000);const ts=terms(q);
+   return{total:d.pagination&&d.pagination.of||0,items:(d.results||[]).map(r=>newsItem(r,ts))}}},
+ IAX('dtic','Defense research reports','About 585,000 US defense technical reports (DTIC). Most have been opened only a handful of times.','#c9e265','R','collection:dticarchive',[['Technical report']]),
+ IAX('naca','NASA and NACA reports','Technical reports from NASA and its forerunner NACA: wind tunnels, engines, rockets, 1915 onward.','#7cf0ff','A','collection:nasa_techdocs',[['Technical report']]),
+ IAX('ejc','Early science journals','About 450,000 journal articles from before 1923 (JSTOR Early Journal Content), free to read.','#e9a6ff','J','collection:jstor_ejc',[['Journal article']]),
+ IAX('bhl','Naturalists\' notes','Field notes, expedition journals and natural history from the Biodiversity Heritage Library.','#5fe39a','B','collection:biodiversity'),
+ IAX('med','Medical Heritage Library','Medical books, lectures, casebooks and experiments, 1500s–1900s.','#ff8a8a','M','collection:medicalheritagelibrary'),
+ IAX('dli','Digital Library of India','About 578,000 scanned books in many languages, science and mathematics included. Barely touched.','#ffe08a','I','collection:digitallibraryindia'),
+ IAX('bits','Early computing papers','Manuals, memos and design notes from computing\'s first decades (Bitsavers).','#8fa8ff','0','collection:bitsavers',[['Computing history']]),
+ IAX('film','Microfilm','About 600,000 microfilmed journals, records and papers.','#d8b98a','F','collection:microfilm'),
+ IAX('amer','American libraries','Over 4 million books, pamphlets and papers scanned from American libraries.','#f7a072','U','collection:americana'),
+ {id:'well',name:'Wellcome manuscripts',sub:'Notebooks, diaries and papers of scientists and doctors, with page images online (Wellcome Collection).',c:'#9ff0dc',glyph:'Wc',kind:'cat',
+  async run(q,pg,sig){const d=await getJSON(`https://api.wellcomecollection.org/catalogue/v2/works?query=${enc(q)}&workType=h&availabilities=online&pageSize=10&page=${pg+1}&include=production`,sig,30000);const ts=terms(q);
+   return{total:d.totalResults||0,items:(d.results||[]).map(r=>{const desc=plain(r.description||'');const when=(r.production||[]).map(p=>p.label||((p.dates||[])[0]||{}).label).filter(Boolean)[0];
+    return{key:'well:'+r.id,src:'well',title:r.title||'Untitled',meta:[when,r.physicalDescription].filter(Boolean).join(' · '),snipHtml:hl(snip(desc,ts),ts),snipText:snip(desc,ts),thumb:r.thumbnail&&r.thumbnail.url||'',tags:[['Handwritten, page images online']],url:`https://wellcomecollection.org/works/${enc(r.id)}`}})}}},
+ {id:'si',name:'Smithsonian',sub:'Field books, notebooks and papers from the Smithsonian\'s open collections. Works best with a free key (Archives tab).',c:'#9ad0ff',glyph:'Si',kind:'cat',
+  async run(q,pg,sig){const key=store.get('sikey','')||'DEMO_KEY';let d;try{d=await getJSON(`https://api.si.edu/openaccess/api/v1.0/search?q=${enc(q)}&rows=10&start=${pg*10}&api_key=${enc(key)}`,sig,30000)}catch(e){if(/429/.test(e.message))throw new Error('busy: add a free key in the Archives tab');throw e}
+   const R=d.response||{};const ts=terms(q);
+   return{total:R.rowCount||0,items:(R.rows||[]).map(r=>{const c=r.content||{},dn=c.descriptiveNonRepeating||{},ft=c.freetext||{};const notes=plain((ft.notes||[]).map(n=>n.content).join(' '));const media=((dn.online_media||{}).media||[])[0]||{};
+    return{key:'si:'+r.id,src:'si',title:plain(r.title||dn.title&&dn.title.content||'Untitled'),meta:[((ft.date||[])[0]||{}).content,dn.data_source||r.unitCode].filter(Boolean).join(' · '),snipHtml:hl(snip(notes,ts),ts),snipText:snip(notes,ts),thumb:media.thumbnail||'',tags:[],url:dn.record_link||dn.guid||`https://www.si.edu/object/${enc(r.url||r.id)}`}})}}},
+ {id:'eu',name:'European texts',sub:'Letters, manuscripts and printed papers from Europe\'s libraries and archives, every era (Europeana).',c:'#c79bff',glyph:'Eu',kind:'cat',
+  async run(q,pg,sig){const key=store.get('ekey','')||'api2demo';const d=await getJSON(`https://api.europeana.eu/record/v2/search.json?wskey=${enc(key)}&query=${enc(q)}&qf=TYPE:TEXT&rows=10&start=${pg*10+1}&profile=standard`,sig,30000);if(d.success===false)throw new Error(d.error||'Europeana error');const ts=terms(q);
+   return{total:d.totalResults||0,items:(d.items||[]).map(r=>{const desc=first(r.dcDescription)||'';return{key:'eu:'+r.id,src:'eu',title:first(r.title)||'Untitled',meta:[first(r.year),first(r.dataProvider)].filter(Boolean).join(' · '),snipHtml:hl(snip(desc,ts),ts),snipText:snip(desc,ts),thumb:first(r.edmPreview)||'',tags:[],url:(r.guid||'').split('?')[0]}})}}},
+ {id:'oa',name:'Never-cited science',sub:'Scientific papers from 1665–1950 that no later paper has ever cited (OpenAlex).',c:'#c0ff6b',glyph:'0c',kind:'cat',
+  async run(q,pg,sig){const d=await getJSON(`https://api.openalex.org/works?search=${enc(q)}&filter=publication_year:1665-1950,cited_by_count:0&per_page=10&page=${pg+1}&select=id,title,publication_year,primary_location,abstract_inverted_index,doi,authorships`,sig,30000);const ts=terms(q);
+   return{total:(d.meta||{}).count||0,items:(d.results||[]).map(r=>{const ab=unInvert(r.abstract_inverted_index);const loc=r.primary_location||{};const venue=(loc.source||{}).display_name||'';const au=((r.authorships||[])[0]||{}).author||{};
+    return{key:'oa:'+r.id,src:'oa',title:r.title||'Untitled',meta:[r.publication_year,au.display_name,venue].filter(Boolean).join(' · '),snipHtml:hl(snip(ab,ts),ts),snipText:snip(ab,ts),tags:[['Cited 0 times',1]],url:loc.landing_page_url||r.doi||r.id,read:ab?{type:'oa',ab}:null}})}}},
+ {id:'ws',name:'Wikisource',sub:'Volunteer transcriptions of old letters, reports and papers, every word.',c:'#dcdcff',glyph:'Ws',kind:'text',
+  async run(q,pg,sig){const d=await getJSON(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${enc(q)}&srlimit=10&sroffset=${pg*10}&srprop=snippet|timestamp|wordcount&format=json&origin=*`,sig,30000);const ts=terms(q);const Q=d.query||{};
+   return{total:(Q.searchinfo||{}).totalhits||0,items:(Q.search||[]).map(r=>{const s=plain(r.snippet);return{key:'ws:'+r.pageid,src:'ws',title:r.title,meta:r.wordcount?Number(r.wordcount).toLocaleString()+' words':'',snipHtml:hl(s,ts),snipText:s,tags:[['Every word transcribed']],url:`https://en.wikisource.org/wiki/${enc(r.title.replace(/ /g,'_'))}`,read:{type:'ws',title:r.title}}})}}}
+];
+function unInvert(ix){if(!ix)return'';const w=[];for(const [k,v] of Object.entries(ix))for(const i of v)w[i]=k;return w.filter(x=>x!=null).join(' ')}
+SOURCES.push(...MORE_SOURCES);
 const SRC=Object.fromEntries(SOURCES.map(s=>[s.id,s]));
-async function iaRun(query,q,pg,sig,src,tags){const d=await getJSON(`https://archive.org/advancedsearch.php?q=${enc(query)}&fl[]=identifier&fl[]=title&fl[]=date&fl[]=description&fl[]=creator&rows=10&page=${pg+1}&output=json`,sig,30000);const ts=terms(q);const R=d.response||{};
+async function iaRun(query,q,pg,sig,src,tags){const d=await getJSON(`https://archive.org/advancedsearch.php?q=${enc(query)}&fl[]=identifier&fl[]=title&fl[]=date&fl[]=description&fl[]=creator&fl[]=downloads&rows=10&page=${pg+1}&output=json`,sig,30000);const ts=terms(q);const R=d.response||{};
   return{total:R.numFound||0,items:(R.docs||[]).map(r=>{const desc=plain([].concat(r.description||'').join(' '));const t=String(first(r.title)||r.identifier).replace(/^\[|\],?$/g,'');
-   return{key:'ia:'+r.identifier,src,title:t,meta:[r.date?String(r.date).slice(0,4):'',first(r.creator)].filter(Boolean).join(' · '),snipHtml:hl(snip(desc,ts,200),ts),snipText:snip(desc,ts,200),thumb:`https://archive.org/services/img/${enc(r.identifier)}`,tags,url:`https://archive.org/details/${enc(r.identifier)}`}})}}
+   return{key:'ia:'+r.identifier,src,title:t,meta:[r.date?String(r.date).slice(0,4):'',first(r.creator)].filter(Boolean).join(' · '),snipHtml:hl(snip(desc,ts,200),ts),snipText:snip(desc,ts,200),thumb:`https://archive.org/services/img/${enc(r.identifier)}`,tags:[...tags,r.downloads!=null&&r.downloads<=50?[r.downloads?`Opened ${r.downloads} time${r.downloads==1?'':'s'}`:'Never opened online',1]:null].filter(Boolean),url:`https://archive.org/details/${enc(r.identifier)}`,downloads:r.downloads,read:src==='whale'?null:{type:'ia',id:r.identifier}}})}}
 const val=x=>{x=first(x);return x&&!/^(unspecified|unknown|onbekend)$/i.test(String(x).trim())?x:''};
 function babItem(c,pid,i,s){i=i||{};const k=kwic(s);const from=[val(i.author)||val(i.afz_naam),val(i.afz_loc_plaats_norm)].filter(Boolean).join(', ');const to=[val(i.adr_naam),val(i.adr_loc_plaats_norm)].filter(Boolean).join(', ');
   return{key:'bab:'+pid,src:'bab',title:first(i.title)||pid,meta:[from&&'From '+from,to&&'to '+to].filter(Boolean).join(' ')+(val(i.afz_rel_tot_adr)?` · ${val(i.afz_rel_tot_adr)}`:''),
@@ -496,14 +587,212 @@ function cipherItem(r){const holder=plain(r.c_holder||'');const nm=(String(r.c_h
 /* ---------- state ---------- */
 let on=store.get('sources',SOURCES.map(s=>s.id)).filter(id=>SRC[id]);if(!on.length)on=SOURCES.map(s=>s.id);if(!store.get('mineAdded',false)){if(!on.includes('mine'))on.push('mine');store.set('mineAdded',true);store.set('sources',on)}
 let cur={q:'',ctl:null,res:{}};
+if(store.get('srcv',1)<2){const NEW=MORE_SOURCES.map(s=>s.id);on=SOURCES.map(s=>s.id).filter(id=>on.includes(id)||NEW.includes(id));store.set('sources',on);store.set('srcv',2)}
 let caseFile=store.get('case',[]);
 const saved=k=>caseFile.some(x=>x.key===k);
 let ITEMS={};
 
+/* Sealed scanner: free pattern detectors (no AI). Shared by the app and the node test. */
+const DETECT=(()=>{
+const CATS={
+ codes:{name:'Codes & ciphers',c:'#ff63a8',
+  strong:[
+   [/\b(?:de)?(?:cipher|cypher)(?:s|ed|ing)?\b|\bcryptogra(?:m|ms|ph|phs|phy|phic)\b|\bsteganograph\w*|\bnomenclator\b|\bvigen[eè]re\b/gi,'cipher word',4],
+   [/\b(?:code|cipher|cypher)[ -]?(?:book|word|key|message|telegram|letter|alphabet)s?\b|\bkey[ -]?word\b/gi,'code term',5],
+   [/\b(?:secret|invisible|sympathetic) (?:writing|ink|alphabet|characters?|message|code)\b/gi,'secret writing',6],
+   [/\bin (?:cipher|cypher)\b|\bwritten in code\b|\bwritten in (?:a )?(?:strange|unknown|secret) (?:characters?|hand|language|alphabet)\b/gi,'written in code',6],
+   [/\b(?:unknown|strange|curious|mysterious) (?:characters|symbols|alphabet|writing|inscription)\b/gi,'unknown script',5],
+  ],
+  common:[[/\b(?:decode[ds]?|encode[ds]?|decrypt\w*|encrypt\w*|hieroglyph\w*|cabalistic|anagram\w*|acrostic\w*|cryptic)\b/gi,'code-adjacent word',1]]},
+ math:{name:'Mathematics',c:'#45a8ff',
+  strong:[
+   [/\b(?:theorem|lemma|corollary|conjecture|quadrature|method of fluxions|squaring the circle|trisect\w*|magic squares?|prime numbers?|infinite series|irrational numbers?|imaginary quantit\w*|perfect numbers?|diophantine)\b/gi,'mathematics term',3],
+   [/\bI have (?:found|discovered|proved|demonstrated|invented) (?:a |an |the )?(?:new |general |easy |simple )?(?:method|rule|formula|proof|demonstration|solution|theorem|series|way of (?:finding|solving|calculating))\b/gi,'new method claim',7],
+   [/\bnew (?:method|rule|formula|proof|demonstration) (?:of|for) (?:finding|solving|calculating|the solution|the quadrature|determining)\b/gi,'new method',4],
+  ],
+  common:[[/\b(?:equations?|formulae?|logarithms?|algebra(?:ic)?|calculus|geometr(?:y|ical)|trigonometr\w*|differential|integral|square roots?|cube roots?|quadratic|cubic|arithmetic(?:al)?|demonstration|proposition)\b/gi,'mathematics word',1]]},
+ tech:{name:'Technology & inventions',c:'#f4cc4f',
+  strong:[
+   [/\b(?:flying|calculating|thinking|reckoning|talking|perpetual[ -]motion) machines?\b|\bperpetual motion\b|\bdifference engine\b|\banalytical engine\b|\bautomat(?:on|a)\b|\bdeath ray\b|\bair[ -]?ships?\b|\bwireless (?:power|transmission|telegraph\w*|telephon\w*)\b|\bfree energy\b|\banti[ -]?gravity\b/gi,'unusual machine',6],
+   [/\bI (?:have|had) (?:invented|discovered|devised|constructed|contrived|perfected|built)\b|\bmy (?:invention|discovery|apparatus|machine|engine|contrivance)\b/gi,'inventor claim',7],
+   [/\bsucceeded in (?:making|constructing|transmitting|flying|photographing)\b/gi,'success claim',4],
+   [/\bnever (?:before|yet) (?:been )?(?:seen|known|attempted|accomplished|made|done)\b|\bno one (?:has|had) ever\b|\bwill revolutioni[sz]e\b|\bsecret of (?:making|constructing|perpetual|the (?:machine|invention|process|motion))\b|\bahead of (?:its|his) time\b/gi,'never-before claim',5],
+  ],
+  common:[[/\b(?:invent(?:ion|ions|ed|or|ors)|apparatus|contrivance|patent(?:ed|s)?|dynamo|galvanic|electro[ -]?magnet\w*|telegraph\w*|telephon\w*|phonograph|turbine|propell(?:er|ers|ing)|experiment(?:s|ed|al)?|prototype|mechanism|motor|engine|battery|vacuum|radio|rocket)\b/gi,'technology word',1]]},
+ strange:{name:'Strange science',c:'#24c7b3',
+  strong:[
+   [/\b(?:ball of fire|fire ?balls?|strange lights?|luminous (?:object|body|ball|cloud)|mysterious (?:light|object|sound|noise|airship)|sea[ -]serpent|shower of (?:stones|frogs|fish|blood|flesh))\b/gi,'strange event',6],
+  ],
+  common:[[/\b(?:meteors?|comets?|aurora|phenomen(?:on|a)|earthquakes?|apparitions?|luminous|eclipse|unexplained|inexplicable)\b/gi,'sky or earth word',1]]},
+};
+const VOW=/[AEIOUY]/g;
+function line(text,i){const s=text.lastIndexOf('\n',i)+1;let e=text.indexOf('\n',i);if(e<0)e=text.length;return[s,e]}
+function snippet(text,pos,len,w=150){const s=Math.max(0,pos-w),e=Math.min(text.length,pos+len+w);return{pre:(s>0?'… ':'')+text.slice(s,pos).replace(/\s+/g,' ').replace(/^\S*\s/,s>0?'':'$&'),hit:text.slice(pos,pos+len).replace(/\s+/g,' '),post:text.slice(pos+len,e).replace(/\s+/g,' ').replace(/\s\S*$/,'')+(e<text.length?' …':'')}}
+/* runs of cipher-like groups: ≥8 tokens in a row, all the same length, all capitals with few vowels, or all digit groups */
+function groupRuns(text){const out=[];const re=/\S+/g;let m,run=[],kind='',len=0;
+ const flush=()=>{if(run.length>=8){const a=run[0].i,b=run[run.length-1];out.push({pos:a,len:b.i+b.t.length-a,kind,n:run.length})}run=[];kind='';len=0};
+ while((m=re.exec(text))){const t=m[0].replace(/[.,;:]$/,'');let k='';
+  if(/^[A-Z]{4,6}$/.test(t)&&(t.match(VOW)||[]).length/t.length<=.34)k='L';else if(/^\d{4,5}$/.test(t)&&!/^1[5-9]\d\d$/.test(t))k='D';
+  if(k&&(!run.length||(k===kind&&t.length===len))){run.push({i:m.index,t});kind=k;len=t.length}else{flush();if(k){run.push({i:m.index,t});kind=k;len=t.length}}}
+ flush();
+ /* digit tables (prices, dates) also make digit runs: keep digit runs only if the numbers do not climb in order */
+ return out.filter(r=>{if(r.kind!=='D')return true;const nums=text.slice(r.pos,r.pos+r.len).match(/\d+/g).map(Number);let up=0;for(let i=1;i<nums.length;i++)if(nums[i]>nums[i-1])up++;return up/(nums.length-1)<.8&&up/(nums.length-1)>.2})}
+/* algebra written out: x + y = z, ax2 + bx, √, ∫ */
+const ALG=/(?:\b[a-zA-Z]\d?\s*[+\-×]\s*)+[a-zA-Z]\d?\s*=\s*-?[a-zA-Z0-9]+\b|[√∫∑∞≠≈]|\b\d+\s*[x×]\s*\d+\s*=\s*\d+/g;
+/* share of real-looking words around a spot: handwriting read by machine turns into letter soup, which should not count */
+function clean(text,pos){const w=text.slice(Math.max(0,pos-160),pos+160).split(/\s+/).slice(1,-1);if(w.length<8)return 1;let g=0;for(const x of w)if(/^[A-Za-z][a-z'’]{2,}[.,;:]?$/.test(x)&&/[aeiouy]/i.test(x))g++;return g/w.length}
+function analyze(text,targets,opts={}){text=String(text||'');const words=(text.match(/\S+/g)||[]).length||1;
+ const all=[];
+ for(const id of targets){const C=CATS[id];if(!C)continue;
+  for(const [re,label,w] of C.strong){re.lastIndex=0;let m,k=0;while((m=re.exec(text))&&k<400){k++;if(clean(text,m.index)>=.35)all.push({cat:id,label,w,pos:m.index,len:m[0].length})}}
+  for(const [re,label,w] of C.common){re.lastIndex=0;let m,k=0;while((m=re.exec(text))&&k<6000){k++;if(clean(text,m.index)>=.45)all.push({cat:id,label,w,pos:m.index,len:m[0].length,common:1})}}
+  if(id==='codes')for(const r of groupRuns(text).slice(0,50)){const w=r.kind==='L'?18:10;all.push({cat:id,label:r.kind==='L'?`${r.n} letter groups in a row`:`${r.n} number groups in a row`,w,pos:r.pos,len:Math.min(r.len,240)})}
+  if(id==='math'){ALG.lastIndex=0;let m,k=0;while((m=ALG.exec(text))&&k<3000){k++;if(clean(text,m.index)>=.45)all.push({cat:id,label:'written-out algebra',w:2,pos:m.index,len:m[0].length})}}}
+ all.sort((a,b)=>a.pos-b.pos);
+ /* score every 4,000-character stretch; the document's score is its best stretch, so one remarkable page in a thick book still counts and size alone does not */
+ const W=4000;const wins=[];let j=0;
+ for(let i=0;i<all.length;i++){const a=all[i].pos;while(j<all.length&&all[j].pos<a+W)j++;const seen={},cat={};let sc=0;
+  for(let k=i;k<j;k++){const e=all[k],key=e.cat+e.label;seen[key]=(seen[key]||0)+1;if(seen[key]>(e.common?3:2))continue;sc+=e.w;cat[e.cat]=(cat[e.cat]||0)+e.w}
+  const hot=Object.values(cat).filter(v=>v>=6).length;if(hot>1)sc*=1+.2*(hot-1);wins.push({a,sc,cat})}
+ wins.sort((x,y)=>y.sc-x.sc);const best=wins[0]||{a:0,sc:0,cat:{}};
+ const good=[];for(const w of wins){if(w.sc<12)break;if(good.every(g=>Math.abs(g.a-w.a)>=W))good.push(w);if(good.length>=20)break}
+ let raw=best.sc+(good.length>1?3*Math.log2(good.length):0);
+ if(opts.downloads!=null){if(opts.downloads<=10)raw+=6;else if(opts.downloads<=50)raw+=4;else if(opts.downloads<=200)raw+=2}
+ if(opts.year&&opts.year<1850)raw+=2;
+ const res={score:Math.round(100*(1-Math.exp(-raw/30))),cats:{},ev:[],words,spots:good.length,best:best.a};
+ for(const id of targets){const n=all.filter(e=>e.cat===id).length;res.cats[id]={pts:Math.round(best.cat[id]||0),n}}
+ /* evidence: the strongest signals, from the best stretches first */
+ const inGood=e=>good.some(g=>e.pos>=g.a&&e.pos<g.a+W)||(e.pos>=best.a&&e.pos<best.a+W);
+ const cand=all.filter(e=>!e.common||inGood(e)).sort((a,b)=>(inGood(b)-inGood(a))||(b.w-a.w)||(a.pos-b.pos));
+ const used={};for(const e of cand){if(res.ev.length>=5)break;if(res.ev.some(x=>Math.abs(x.pos-e.pos)<300))continue;const key=e.cat+e.label;if((used[key]||0)>=2)continue;used[key]=(used[key]||0)+1;res.ev.push({cat:e.cat,label:e.label,w:e.w,pos:e.pos,len:e.len,...snippet(text,e.pos,e.len)})}
+ res.ev.sort((a,b)=>b.w-a.w||a.pos-b.pos);
+ return res}
+return{CATS,analyze,groupRuns,snippet}})();
+
+/* ---------- scanner: reads the least-opened documents and flags codes, mathematics, technology ---------- */
+const TG=DETECT.CATS;
+const SEEDS={
+ codes:{ia:'(cipher OR cypher OR ciphers OR cryptography OR cryptogram OR "secret writing" OR codes OR telegraphic OR decipher)',news:['cipher','cryptogram','secret writing','code message','in cipher']},
+ math:{ia:'(mathematics OR mathematical OR geometry OR algebra OR arithmetic OR theorem OR calculus OR equations OR "number theory" OR calculations)',news:['mathematician','new theorem','squaring the circle','problem solved','mathematical discovery']},
+ tech:{ia:'(invention OR inventions OR inventor OR machine OR machinery OR apparatus OR engine OR electricity OR electrical OR telegraph OR aeronautics OR patent OR experiments)',news:['new invention','flying machine','perpetual motion','wonderful invention','inventor claims']},
+ strange:{ia:'(phenomena OR meteors OR meteor OR comet OR aurora OR earthquake OR curiosities OR "natural phenomena")',news:['strange light','mysterious airship','ball of fire','sea serpent','meteor fell']}
+};
+const SCAN_IDS=['news','dtic','naca','ejc','bhl','med','dli','bits','film','amer','diary','prize'];
+const IA_FILTER={diary:'mediatype:texts AND (subject:diaries OR subject:diary OR subject:correspondence OR subject:letters OR subject:"personal narratives" OR subject:manuscripts)'};
+const iaFilter=id=>IA_FILTER[id]||(SRC[id]&&SRC[id].ia)||'';
+const SC={tg:store.get('tg',['codes','math','tech']),src:store.get('scansrc',['news','dtic','naca','ejc','bits','diary','prize']).filter(x=>SCAN_IDS.includes(x)),finds:store.get('finds',[]),seen:0,quiet:0,ctl:null,notext:0};
+const TXT=new Map();const keepTxt=(k,t)=>{TXT.set(k,t);while(TXT.size>8)TXT.delete(TXT.keys().next().value)};
+async function iaText(id,sig){const m=await getJSON(`https://archive.org/metadata/${enc(id)}/files`,sig,30000);const f=(m.result||[]).find(x=>/_djvu\.txt$/.test(x.name));if(!f)throw new Error('notext');if(+f.size>9e6)throw new Error('toobig');
+  return getText(`https://archive.org/download/${enc(id)}/${f.name.split('/').map(enc).join('/')}`,sig,120000)}
+async function newsText(ft,sig){const d=await getJSON(ft,sig,60000);const v=Object.values(d||{})[0]||{};return v.full_text||''}
+async function textFor(R,sig){const k=JSON.stringify(R);if(TXT.has(k))return TXT.get(k);let t='';
+  if(R.type==='ia')t=await iaText(R.id,sig);else if(R.type==='news')t=await newsText(R.ft,sig);else if(R.type==='prize')t=prize().pages[R.i][4];
+  else if(R.type==='ws'){const d=await getJSON(`https://en.wikisource.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&titles=${enc(R.title)}&format=json&origin=*`,sig,30000);const pg=Object.values((d.query||{}).pages||{})[0]||{};t=wikiPlain((((pg.revisions||[])[0]||{}).slots||{}).main?.['*']||'')}
+  else if(R.type==='oa')t=R.ab||'';keepTxt(k,t);return t}
+const wikiPlain=w=>String(w).replace(/<ref[\s\S]*?<\/ref>/g,'').replace(/\{\{[^{}]*\}\}/g,'').replace(/\{\{[^{}]*\}\}/g,'').replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g,'$1').replace(/'''?/g,'').replace(/<[^>]+>/g,'').replace(/^[=:*#;]+\s*|\s*=+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
+
+/* candidates: least-opened first, only items that have a text layer */
+async function iaCandidates(id,n,sig,opts){const tq=opts.tg.map(t=>SEEDS[t].ia).join(' OR ');let q=`${iaFilter(id)} AND (${tq}) AND format:"DjVuTXT" AND date:[${opts.from}-01-01 TO ${opts.to}-12-31]`;if(opts.topic)q+=` AND (${opts.topic})`;
+  const pageAt=opts.least?Math.floor(Math.random()*3):0;
+  const d=await getJSON(`https://archive.org/advancedsearch.php?q=${enc(q)}&fl[]=identifier&fl[]=title&fl[]=date&fl[]=downloads&fl[]=creator&rows=${n}&page=${pageAt+1}${opts.least?'&sort[]=downloads+asc':''}&output=json`,sig,40000);
+  let docs=(d.response||{}).docs||[];if(!docs.length&&pageAt){const d2=await getJSON(`https://archive.org/advancedsearch.php?q=${enc(q)}&fl[]=identifier&fl[]=title&fl[]=date&fl[]=downloads&fl[]=creator&rows=${n}&page=1${opts.least?'&sort[]=downloads+asc':''}&output=json`,sig,40000);docs=(d2.response||{}).docs||[]}
+  return docs.map(r=>{const t=String(first(r.title)||r.identifier).replace(/^\[|\],?$/g,'');const y=parseInt(r.date,10)||0;
+   return{key:'ia:'+r.identifier,src:id,title:t,meta:[y||'',first(r.creator)].filter(Boolean).join(' · '),url:`https://archive.org/details/${enc(r.identifier)}`,thumb:`https://archive.org/services/img/${enc(r.identifier)}`,downloads:r.downloads,year:y,read:{type:'ia',id:r.identifier}}})}
+async function newsCandidates(n,sig,opts){const qs=[];opts.tg.forEach(t=>SEEDS[t].news.forEach(w=>qs.push(w)));for(let i=qs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}
+  const use=qs.slice(0,Math.min(qs.length,Math.max(2,Math.ceil(n/6))));const per=Math.max(3,Math.ceil(n/use.length));const out=[];
+  await Promise.allSettled(use.map(async w=>{const q=(opts.topic?opts.topic+' ':'')+w;const sp=1+Math.floor(Math.random()*3);
+   const d=await getJSON(`https://www.loc.gov/collections/chronicling-america/?q=${enc(q)}&dates=${opts.from}/${opts.to}&fo=json&c=${per}&sp=${sp}&at=results`,sig,60000);
+   for(const r of d.results||[]){const it=newsItem(r,terms(w));if(it.read&&!out.some(x=>x.key===it.key))out.push(it)}}));
+  return out.slice(0,n)}
+function prizeCandidates(opts){const d=prize();const out=[];for(let i=0;i<d.pages.length;i++){const it=prizeItem(i,[]);it.read={type:'prize',i};out.push(it)}return out}
+
+function scanSet(k,v){SC[k]=v;store.set(k==='src'?'scansrc':k,v)}
+function renderScanChips(){
+  $('#tgChips').innerHTML=Object.entries(TG).map(([id,c])=>`<button type="button" class="chip" style="--c:${c.c}" data-tg="${id}" aria-pressed="${SC.tg.includes(id)}"><span class="dot"></span>${esc(c.name)}</button>`).join('');
+  $('#scSrc').innerHTML=SCAN_IDS.map(id=>{const s=SRC[id];return `<button type="button" class="chip" style="--c:${s.c}" data-scsrc="${id}" aria-pressed="${SC.src.includes(id)}"><span class="dot"></span>${esc(s.name)}</button>`}).join('')}
+function scanMsg(m,p){$('#scProg').hidden=false;$('#scMsg').innerHTML=m;if(p!=null)$('#scBar').style.width=Math.round(p*100)+'%'}
+async function startScan(){if(SC.ctl){SC.ctl.abort()}
+  const opts={tg:SC.tg.slice(),from:Math.max(1000,parseInt($('#scFrom').value,10)||1500),to:Math.min(2030,parseInt($('#scTo').value,10)||1979),topic:$('#scTopic').value.trim().replace(/[()"]/g,' ').trim(),least:$('#scLeast').checked,depth:parseInt($('#scDepth').value,10)||40};
+  if(!opts.tg.length){toast('Pick something to hunt for');return}if(!SC.src.length){toast('Pick at least one archive');return}
+  store.set('scanopts',{from:opts.from,to:opts.to,topic:opts.topic,least:opts.least,depth:opts.depth});
+  const ctl=new AbortController();SC.ctl=ctl;const sig=ctl.signal;SC.seen=0;SC.quiet=0;SC.notext=0;SC.pz=0;SC.runId=Date.now();
+  $('#scGo').hidden=true;$('#scStop').hidden=false;scanMsg('Finding the least-opened documents…',0);
+  const srcs=SC.src.slice();const live=srcs.filter(x=>x!=='prize');const per=Math.max(3,Math.ceil(opts.depth/Math.max(1,live.length)));
+  const lists=await Promise.all(srcs.map(id=>(id==='prize'?Promise.resolve(prizeCandidates(opts)):id==='news'?newsCandidates(per,sig,opts):iaCandidates(id,per,sig,opts)).catch(e=>{if(e.name!=='AbortError')console.warn(id,e);return[]})));
+  if(sig.aborted)return;
+  /* Prize Papers pages are bundled, so all 885 are read right away and only the strongest join the finds */
+  const pzi=srcs.indexOf('prize');if(pzi>=0){const L=lists[pzi];lists[pzi]=[];const scored=L.map(it=>({it,r:DETECT.analyze(prize().pages[it.read.i][4],opts.tg,{year:1780})})).filter(x=>x.r.score>=30).sort((a,b)=>b.r.score-a.r.score).slice(0,5);scored.forEach(x=>addFind(x.it,x.r));SC.pz=L.length}
+  const queue=[];for(let i=0;queue.length<opts.depth;i++){let any=false;for(const L of lists){if(L[i]){queue.push(L[i]);any=true}}if(!any)break}
+  const have=new Set(SC.finds.map(f=>f.key));const todo=queue.filter(it=>!have.has(it.key));
+  if(!todo.length){scanDone(ctl,'Nothing new matched. Widen the years, drop the narrowing word or pick more archives.');return}
+  let done=0;const total=todo.length;scanMsg(`Reading ${total} documents…`,0);
+  const worker=async()=>{while(todo.length&&!sig.aborted){const it=todo.shift();
+    try{scanMsg(`Reading <b>${esc(it.title.slice(0,70))}</b> · ${done+1} of ${total}`,done/total);let t;try{t=await textFor(it.read,sig)}catch(e){if(sig.aborted||/notext|toobig/.test(e.message))throw e;await new Promise(r=>setTimeout(r,1200));t=await textFor(it.read,sig)}
+     if(!t||t.length<200){SC.notext++}else{const r=DETECT.analyze(t,opts.tg,{downloads:it.downloads,year:it.year});SC.seen++;if(r.score>=25)addFind(it,r);else SC.quiet++}}
+    catch(e){if(e.name==='AbortError'&&sig.aborted)return;SC.notext++}
+    done++;scanMsg(`${done} of ${total} read · <b>${SC.finds.filter(f=>f.run===SC.runId).length}</b> flagged`,done/total)}};
+  await Promise.all([worker(),worker(),worker()]);
+  scanDone(ctl)}
+function scanDone(ctl,msg){if(SC.ctl!==ctl)return;SC.ctl=null;$('#scGo').hidden=false;$('#scStop').hidden=true;const n=SC.finds.filter(f=>f.run===SC.runId).length;
+  scanMsg(msg||`Done. Read ${SC.seen.toLocaleString()} documents${SC.pz?` plus all ${SC.pz} Prize Papers pages`:''}. Flagged <b>${n}</b>${SC.quiet?`, ${SC.quiet} were quiet`:''}${SC.notext?`, ${SC.notext} had no readable text`:''}.`,1);renderFinds()}
+function addFind(it,r){const f={key:it.key,src:it.src,title:it.title,meta:it.meta||'',url:it.url,thumb:it.thumb||'',downloads:it.downloads,year:it.year||0,read:it.read,score:r.score,spots:r.spots,best:r.best,
+   cats:Object.fromEntries(Object.entries(r.cats).filter(([,v])=>v.pts>0).map(([k,v])=>[k,v.pts])),ev:r.ev.map(e=>({cat:e.cat,label:e.label,pos:e.pos,len:e.len,pre:e.pre,hit:e.hit,post:e.post})),run:SC.runId,at:Date.now()};
+  SC.finds=SC.finds.filter(x=>x.key!==f.key);SC.finds.push(f);SC.finds.sort((a,b)=>b.score-a.score);SC.finds=SC.finds.slice(0,120);store.set('finds',SC.finds);regFind(f);renderFinds()}
+function regFind(f){ITEMS[f.key]={...f,snipText:f.ev[0]?`${f.ev[0].label}: …${f.ev[0].pre}${f.ev[0].hit}${f.ev[0].post}…`:'',scan:1}}
+const readTag=d=>d==null?null:d<=10?[d===0?'Never opened online':`Opened ${d} time${d==1?'':'s'}`,1]:d<=50?[`Opened ${d} times`,1]:[`Opened ${Number(d).toLocaleString()} times`];
+function findCard(f){const s=SRC[f.src]||{c:'#888',name:''};const sv=saved(f.key);
+  const cats=Object.entries(f.cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="tag hot" style="background:${TG[k]?TG[k].c:'#888'};color:#14201b">${esc(TG[k]?TG[k].name:k)}</span>`).join('');
+  const rt=readTag(f.downloads);
+  return `<article class="card find" style="--c:${s.c}"><div><div class="fh"><span class="score" style="--p:${f.score}" aria-label="Score ${f.score} of 100"><b>${f.score}</b></span><div><h3>${esc(f.title)}</h3><p class="meta">${esc(s.name)}${f.meta?' · '+esc(f.meta):''}</p></div></div>
+   <div class="tags">${cats}${rt?`<span class="tag${rt[1]?' hot':''}">${esc(rt[0])}</span>`:''}${f.spots>1?`<span class="tag">${f.spots} hot spots</span>`:''}</div>
+   <ol class="ev">${f.ev.slice(0,3).map(e=>`<li><span class="lab" style="--k:${TG[e.cat]?TG[e.cat].c:'#888'}">${esc(e.label)}</span> ${esc(e.pre)}<mark>${esc(e.hit)}</mark>${esc(e.post)}</li>`).join('')}</ol></div><span></span>
+   <div class="acts"><button class="btn" data-read="${esc(f.key)}">Read</button><button class="btn" data-novel="${esc(f.key)}">Is this new?</button><button class="btn" data-ai="${esc(f.key)}">Copy for AI</button><a class="btn" href="${esc(f.url)}" target="_blank" rel="noopener">Original ↗</a><button class="btn${sv?' saved':''}" data-save="${esc(f.key)}">${sv?'Saved':'Save'}</button></div></article>`}
+function renderFinds(){const el=$('#scFinds');SC.finds.forEach(regFind);
+  if(!SC.finds.length){el.innerHTML=`<div class="arow" style="grid-template-columns:1fr;margin-top:16px"><div><h3>No finds yet</h3><p>Start a scan. Sealed asks each archive for the documents almost nobody has opened, reads every word, and keeps the ones that score. Each find shows the exact lines that set it off.</p></div></div>`;return}
+  el.innerHTML=`<div class="fbar"><h2 class="grp" style="margin:0">Finds <span class="small">${SC.finds.length}</span></h2><button class="btn small" id="scClear">Clear finds</button></div><p class="small">Highest score first. Scores come from word patterns, not understanding, so treat them as leads. Old print read by machine has misread letters.</p><div class="cards">${SC.finds.map(findCard).join('')}</div>`}
+
+/* reader view for a find: the flagged lines first, then the text around the best spot */
+function markAt(text,hits,off=0){let out='',i=0;const hs=hits.filter(h=>h.pos>=off&&h.pos<off+text.length).sort((a,b)=>a.pos-b.pos);for(const h of hs){const a=h.pos-off;if(a<i)continue;out+=esc(text.slice(i,a))+`<mark>${esc(text.slice(a,a+h.len))}</mark>`;i=a+h.len}return out+esc(text.slice(i))}
+async function readLong(it,R){const t=await textFor(R,null);sheetText=t;const f=it.scan?SC.finds.find(x=>x.key===it.key):null;
+  const words=(t.match(/\S+/g)||[]).length;let html='';
+  if(f){html+=`<p class="ctx"><b>Score ${f.score}.</b> What the scanner flagged:</p><ol class="ev big">${f.ev.map(e=>`<li><span class="lab" style="--k:${TG[e.cat]?TG[e.cat].c:'#888'}">${esc(e.label)}</span> ${esc(e.pre)}<mark>${esc(e.hit)}</mark>${esc(e.post)} <button class="btn small" data-jump="${e.pos}">Show here</button></li>`).join('')}</ol>`;
+   const a=Math.max(0,(f.best||0)-3000),b=Math.min(t.length,a+12000);html+=`<h3 class="sm" id="spot">The best spot</h3><pre class="text" id="longText">${a>0?'… ':''}${markAt(t.slice(a,b),f.ev,a)}${b<t.length?' …':''}</pre>`}
+  else{const ts=terms(cur.q||'');const cut=t.slice(0,60000);html+=`<pre class="text" id="longText">${hl(cut,ts)}${t.length>60000?' …':''}</pre>`}
+  html+=`<p class="small" style="color:#53615b;margin-top:14px">${words.toLocaleString()} words, read by machine from the scans. Expect misread letters.${t.length>60000||f?` <button class="btn small" data-whole>Show the whole text</button>`:''}</p>`;
+  $('#shBody').innerHTML=html;
+  if(f)$('#shFoot').innerHTML=footFor(it,`<button class="btn" data-novel="${esc(f.key)}">Is this new?</button><button class="btn" data-ai="${esc(f.key)}">Copy for AI</button>`)}
+function showWhole(){const t=sheetText||'';const f=SC.finds.find(x=>x.key===$('#sheet').dataset.key);const cap=1500000;$('#longText').innerHTML=f?markAt(t.slice(0,cap),f.ev,0):hl(t.slice(0,cap),terms(cur.q||''));const sp=$('#spot');if(sp)sp.textContent='The whole text';$('[data-whole]')&&$('[data-whole]').remove()}
+function jumpTo(pos){const t=sheetText||'';const f=SC.finds.find(x=>x.key===$('#sheet').dataset.key);const a=Math.max(0,pos-3000),b=Math.min(t.length,pos+6000);$('#longText').innerHTML=(a>0?'… ':'')+markAt(t.slice(a,b),f?f.ev:[],a)+(b<t.length?' …':'');const sp=$('#spot');if(sp){sp.textContent='Around this line';sp.scrollIntoView({block:'start'})}}
+
+/* "Is this new?": looks for the flagged words in Wikipedia, scholarly papers and books */
+function bestPhrase(e){if(/groups in a row/.test(e.label))return e.hit.split(/\s+/).slice(0,4).join(' ');
+  const ws=(e.pre+' '+e.hit+' '+e.post).split(/\s+/).map(w=>w.replace(/^[^\w]+|[^\w]+$/g,''));const hitW=e.hit.split(/\s+/).length;const pw=e.pre.split(/\s+/).length;
+  const ok=w=>/^[A-Za-z][a-z'’-]{1,}$/.test(w)||/^(I|a|A)$/.test(w);let best=null;
+  for(let s=Math.max(0,pw-7);s<=pw;s++){const win=ws.slice(s,s+8);if(win.length<5)continue;const good=win.filter(ok).length;if(!best||good>best.g||(good===best.g&&Math.abs(s-(pw-3))<Math.abs(best.s-(pw-3))))best={s,g:good,w:win}}
+  let ph=best?best.w.filter(ok).slice(0,8).join(' '):e.hit;if(ph.split(' ').length<4)ph=e.hit;return ph}
+async function novelty(key){const f=SC.finds.find(x=>x.key===key)||ITEMS[key];if(!f)return;const e=(f.ev||[])[0];const ph=e?bestPhrase(e):f.title;
+  ITEMS[key]=ITEMS[key]||f;$('#sheet').dataset.key=key;$('#shTitle').textContent='Is this new?';$('#shMeta').textContent=f.title;sheetText='';
+  $('#shBody').innerHTML=`<p class="ctx">Sealed searches for the exact words in Wikipedia, scholarly papers and Google Books. No hits anywhere means nobody seems to have quoted it, which makes it worth a closer look. Old text read by machine can have misread words, so fix the phrase if it looks wrong.</p>
+   <form class="search" id="nvForm" style="margin:0 0 12px"><label class="sr" for="nvQ">Exact phrase</label><input id="nvQ" value="${esc(ph)}"><button class="btn primary" type="submit">Check</button></form><div id="nvOut"></div>`;
+  $('#shFoot').innerHTML=`<span class="sp"></span><button class="btn" data-read="${esc(key)}">Back to the text</button>`;openSheet();
+  $('#nvForm').addEventListener('submit',ev=>{ev.preventDefault();runNovel($('#nvQ').value.trim())});runNovel(ph)}
+async function runNovel(ph){if(!ph)return;const out=$('#nvOut');const qq=`"${ph}"`;out.innerHTML='<div class="state" style="margin:6px 0"><span class="spin" style="--c:#d93a2f"></span>Checking…</div>';
+  const checks=[
+   ['Wikipedia',getJSON(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${enc(qq)}&srlimit=3&format=json&origin=*`,null,20000).then(d=>({n:((d.query||{}).searchinfo||{}).totalhits||0,top:((d.query||{}).search||[]).map(x=>[x.title,`https://en.wikipedia.org/wiki/${enc(x.title.replace(/ /g,'_'))}`])})),`https://en.wikipedia.org/w/index.php?search=${enc(qq)}`],
+   ['Scholarly papers',getJSON(`https://api.openalex.org/works?search=${enc(qq)}&per_page=3&select=id,title,publication_year`,null,20000).then(d=>({n:(d.meta||{}).count||0,top:(d.results||[]).map(x=>[`${x.title} (${x.publication_year})`,x.id])})),`https://scholar.google.com/scholar?q=${enc(qq)}`],
+   ['Google Books',getJSON(`https://www.googleapis.com/books/v1/volumes?q=${enc(qq)}&maxResults=3`,null,20000).then(d=>({n:d.totalItems||0,top:(d.items||[]).map(x=>[`${(x.volumeInfo||{}).title||'Book'}${(x.volumeInfo||{}).publishedDate?' ('+String(x.volumeInfo.publishedDate).slice(0,4)+')':''}`,(x.volumeInfo||{}).infoLink||''])})),`https://www.google.com/search?tbm=bks&q=${enc(qq)}`]];
+  const res=await Promise.all(checks.map(([name,p,link])=>p.then(r=>({name,link,...r}),()=>({name,link,err:1}))));
+  const known=res.filter(r=>!r.err).reduce((a,r)=>a+r.n,0);const failed=res.every(r=>r.err);const part=res.filter(r=>r.err).length;
+  const verdict=failed?'The checks could not be reached. Try the links below.':known===0?(part?`<b>No hits</b> in the ${3-part} check${3-part==1?'':'s'} that answered. Try the others with the links below before you call it new.`:'<b>No hits anywhere.</b> Nobody seems to have quoted these words. Worth a closer look.'):known<=3?'<b>A few hits.</b> Open them: Google Books often finds the same document you are reading, which does not count.':'<b>Already out there.</b> These words show up in other places. Check whether they talk about this document.';
+  out.innerHTML=`<p class="ctx" style="background:${failed?'#e3e8dd':known===0?'#d9f2c9':known<=3?'#f6e7bd':'#f4d6d0'}">${verdict}</p>${res.map(r=>`<div class="nv"><h3>${esc(r.name)} <span class="small" style="color:#53615b">${r.err?'did not answer':r.n.toLocaleString()+' hit'+(r.n==1?'':'s')}</span></h3>${(r.top||[]).length?`<ul>${r.top.map(([t,u])=>`<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</li>`).join('')}</ul>`:''}<a class="small" href="${esc(r.link)}" target="_blank" rel="noopener">Search it yourself ↗</a></div>`).join('')}<div class="nv"><h3>Internet Archive full text</h3><a class="small" href="https://archive.org/search?query=${enc(qq)}&sin=TXT" target="_blank" rel="noopener">Search every scanned book ↗</a></div>`}
+function aiText(f){const s=SRC[f.src]||{name:''};return `I found this in a barely-read archive document.\nTitle: ${f.title}\nArchive: ${s.name}${f.meta?'\nDetails: '+f.meta:''}\nLink: ${f.url}${f.downloads!=null?`\nOpened ${f.downloads} times on the Internet Archive.`:''}\n\nWhat my scanner flagged:\n${(f.ev||[]).map(e=>`- [${TG[e.cat]?TG[e.cat].name:e.cat}: ${e.label}] …${e.pre}${e.hit}${e.post}…`).join('\n')}\n\nIs there anything historically or scientifically significant here (codes, mathematics, technology ahead of its time)? Is it already known or published? The text was read by machine from old scans, so expect misread letters. What should I check next?`}
+
+
+
 /* ---------- render: source chips, stats, ideas ---------- */
 function renderChips(){$('#srcChips').innerHTML=SOURCES.map(s=>`<button type="button" class="chip" style="--c:${s.c}" data-src="${s.id}" aria-pressed="${on.includes(s.id)}"><span class="dot"></span>${esc(s.name)}</button>`).join('');$('#srcOn').textContent=on.length;$('#srcAll').textContent=SOURCES.length}
-$('#stats').innerHTML=['<b>3,300+</b> seized letters, every word','<b>2,038</b> whaling logbooks','<b>10,000+</b> ciphers','<b>✦</b> AI optional'].map(x=>`<span>${x}</span>`).join('');
-const IDEAS=['never delivered','mutiny','my dear wife','pirates','treasure','prisoner','shipwreck','smallpox','Napoleon','secret','ghost','gold'];
+$('#stats').innerHTML=['<b>'+SOURCES.length+'</b> sources','<b>20 million+</b> newspaper pages','<b>10,000+</b> ciphers','<b>✦</b> AI optional'].map(x=>`<span>${x}</span>`).join('');
+const IDEAS=['cipher','flying machine','perpetual motion','never delivered','mutiny','invention','pirates','treasure','theorem','strange light','Napoleon','secret'];
 $('#ideas').innerHTML=IDEAS.map(t=>`<button type="button" class="chip" data-idea="${esc(t)}">${esc(t)}</button>`).join('');
 
 /* ---------- search ---------- */
@@ -538,10 +827,11 @@ function openSheet(){$('#scrim').classList.add('on');$('#sheet').classList.add('
 function closeSheet(){$('#scrim').classList.remove('on');$('#sheet').classList.remove('on');document.body.style.overflow=''}
 function footFor(it,extra=''){const sv=saved(it.key);return `${extra}<button class="btn ai" data-sense hidden><span class="spark">✦</span>Make sense of it</button><button class="btn ai" data-thread hidden><span class="spark">✦</span>Pull the thread</button><span class="sp"></span><button class="btn" data-copytext>Copy text</button>${it.url?`<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">Original ↗</a>`:''}<button class="btn primary${sv?' saved':''}" data-save="${esc(it.key)}">${sv?'Saved':'Save to case file'}</button>`}
 let sheetText='',sheetItem=null;
-async function read(it){ITEMS[it.key]=it;$('#shTitle').textContent=it.title;$('#shMeta').textContent=it.meta||'';$('#shBody').innerHTML='<div class="state" style="margin:6px 0"><span class="spin" style="--c:#d93a2f"></span>Breaking the seal…</div>';$('#shFoot').innerHTML=footFor(it);sheetText='';openSheet();
+async function read(it){ITEMS[it.key]=it;$('#sheet').dataset.key=it.key;$('#shTitle').textContent=it.title;$('#shMeta').textContent=it.meta||'';$('#shBody').innerHTML='<div class="state" style="margin:6px 0"><span class="spin" style="--c:#d93a2f"></span>Breaking the seal…</div>';$('#shFoot').innerHTML=footFor(it);sheetText='';openSheet();
   const R=it.read||{};
   try{
-  if(R.type==='prize'){const d=prize(),p=d.pages[R.i],s=d.ships[p[0]],ts=terms(cur.q);sheetText=p[4];
+  if(it.scan&&R.type||['ia','news','ws','oa'].includes(R.type)){await readLong(it,R)}
+  else if(R.type==='prize'){const d=prize(),p=d.pages[R.i],s=d.ships[p[0]],ts=terms(cur.q);sheetText=p[4];
     const sib=d.pages.map((x,j)=>[x,j]).filter(([x])=>x[0]===p[0]);const pos=sib.findIndex(([,j])=>j===R.i);const prev=sib[pos-1],next=sib[pos+1];
     $('#shBody').innerHTML=`<p class="ctx"><b>${esc(s.t)}</b><br>${esc(s.hist)}</p><pre class="text">${hl(p[4],ts)}</pre><p class="small" style="color:#53615b;margin-top:16px">Transcribed by volunteers for The National Archives (UK). Open Government Licence v3.0.</p>`;
     $('#shFoot').innerHTML=footFor(it,`${prev?`<button class="btn" data-pz="${prev[1]}">← Page ${esc(prev[0][1])}</button>`:''}${next?`<button class="btn" data-pz="${next[1]}">Page ${esc(next[0][1])} →</button>`:''}`)}
@@ -594,6 +884,23 @@ const ARCH=[
   ['whale','New Bedford Whaling Museum logbooks','The largest whaling logbook collection in the world, digitized on the Internet Archive.','2,038 logbooks and journals online.','https://archive.org/details/newbedfordwhalingmuseumlogbooksandjournals'],
   ['diary','Internet Archive manuscripts','Diaries and letters scanned by libraries such as McGill, Middlebury and Auburn Avenue.','Thousands of volumes.','https://archive.org/search?query=subject%3Adiaries'],
   ['cipher','DECODE','Encrypted diplomatic letters, spy reports, secret-society papers and private diaries, with their keys.','10,000+ records. Many ciphers unsolved.','https://de-crypt.org/decrypt-web/RecordsList']]],
+ ['Full text, barely read','Added for the Scanner. Sealed can read every word of these, and most items have been opened only a handful of times.',[
+   ['news','Chronicling America','US newspapers from the 1700s to 1963, every page read by machine. Strange lights, inventors\' claims and coded personal ads sit in pages nobody reopened.','Over 20 million pages. Public domain.','https://www.loc.gov/collections/chronicling-america/'],
+   ['dtic','DTIC defense reports','Technical reports from US defense research labs, scanned to the Internet Archive.','About 585,000 reports.','https://archive.org/details/dticarchive'],
+   ['naca','NASA and NACA technical documents','Wind-tunnel tests, engine studies and rocket work, from NACA in 1915 through NASA.','About 26,000 documents.','https://archive.org/details/nasa_techdocs'],
+   ['ejc','JSTOR Early Journal Content','Science and scholarship journals published before 1923, free for anyone.','About 450,000 articles.','https://archive.org/details/jstor_ejc'],
+   ['bhl','Biodiversity Heritage Library','Naturalists\' field notes, expedition journals and natural history.','About 287,000 volumes.','https://www.biodiversitylibrary.org/'],
+   ['med','Medical Heritage Library','Historic medical books, lectures and casebooks from medical libraries.','About 377,000 volumes.','https://www.medicalheritage.org/'],
+   ['dli','Digital Library of India','Books scanned across India, in many languages.','About 578,000 volumes.','https://archive.org/details/digitallibraryindia'],
+   ['bits','Bitsavers','Manuals, memos and design notes from early computing.','About 91,000 items.','https://archive.org/details/bitsavers'],
+   ['film','Internet Archive microfilm','Microfilmed journals, records and papers.','About 600,000 items.','https://archive.org/details/microfilm'],
+   ['amer','American Libraries collection','Books, pamphlets and papers from American libraries.','Over 4 million items.','https://archive.org/details/americana'],
+   ['ws','Wikisource','Volunteer transcriptions of old documents.','Every word searchable.','https://en.wikisource.org/']]],
+ ['Search here, catalogue and abstracts','Sealed searches the descriptions. Open the original to see the pages.',[
+   ['oa','OpenAlex: never-cited papers','Scholarly papers from 1665 to 1950 that no later paper has ever cited.','Hundreds of thousands of papers.','https://openalex.org/'],
+   ['well','Wellcome Collection','Scientists\' and doctors\' notebooks, diaries and letters with page images online, including Galton\'s shorthand diaries.','Archives and manuscripts, free to view.','https://wellcomecollection.org/collections'],
+   ['si','Smithsonian Open Access','Field books, notebooks and papers from the Smithsonian.','Millions of records. Free key recommended.','https://www.si.edu/openaccess'],
+   ['eu','Europeana','Texts and manuscripts from libraries and archives across Europe.','Millions of records.','https://www.europeana.eu/']]],
  ['Open in their own viewer','Too big to copy, or the images need the archive\'s permission. Search them in their own viewers.',[
   [null,'GLOBALISE: VOC letters and papers','Every page of the Dutch East India Company\'s "letters and papers received", 1610–1796, machine-read. Free to reuse (CC0).','4,802,212 pages. Next on the list to add.','https://transcriptions.globalise.huygens.knaw.nl/'],
   [null,'Prize Papers portal','The full collection of mail seized from 35,000 ships, 1652–1815. Many letters are still sealed.','160,000 undelivered letters. Images for research and education.','https://portal.prizepapers.de/index/'],
@@ -612,8 +919,8 @@ const ARCH=[
 const SEALED=[[2027,'FBI surveillance tapes of Martin Luther King Jr.','National Archives (US)'],[2037,'Edward VIII abdication files, Box 24','Bodleian Library'],[2040,'John F. Kennedy\'s college psychological assessment','Sealed record'],[2041,'Rudolf Hess interrogation files','UK'],[2045,'Files on the sinking of the SS Cap Arcona','UK'],[2045,'The RCAF "Secret 5,000"','Canada'],[2057,'The diaries of Robert Shields','Washington State University']];
 function renderArch(){$('#archList').innerHTML=ARCH.map(([h,p,rows])=>`<h2 class="grp">${esc(h)}</h2><p>${esc(p)}</p><div class="arch">${rows.map(([id,t,d,big,u])=>{const s=SRC[id];return `<div class="arow"><span class="seal" style="--c:${s?s.c:'#5f7d72'}" aria-hidden="true">${s?esc(s.glyph):'·'}</span><div><h3>${esc(t)}</h3><p>${esc(d)}</p><p class="big">${esc(big)}</p><a href="${esc(u)}" target="_blank" rel="noopener">Open ↗</a></div></div>`}).join('')}</div>`).join('');
   const y=new Date().getFullYear();$('#sealedList').innerHTML=SEALED.map(([yr,t,w])=>`<div class="srow"><div><span class="yr">${yr}</span><span class="left">${yr-y<=0?'due now':(yr-y)+' year'+(yr-y==1?'':'s')+' left'}</span></div><div><h3>${esc(t)}</h3><p>${esc(w)}</p></div></div>`).join('')+`<p class="small">Dates from the public <a href="https://en.wikipedia.org/wiki/List_of_sealed_archives" target="_blank" rel="noopener">list of sealed archives</a>.</p>`;
-  $('#credits').innerHTML=['Prize Papers transcriptions: volunteers for The National Archives (UK) on FromThePage. Contains public sector information licensed under the Open Government Licence v3.0.','Brieven als Buit and the VOC General Missives corpus: Instituut voor de Nederlandse Taal and the Huygens Institute, searched live through their public BlackLab servers.','Library of Congress: public domain transcriptions and catalogue, via the loc.gov API.','Europeana 1914–1918: texts CC BY-SA; images carry their own licences.','Internet Archive, with the New Bedford Whaling Museum and contributing libraries.','DECODE database, Uppsala University. Many cipher images are not in the public domain, so Sealed links to them rather than showing them.','Sealed is free and shows each archive\'s material by linking to the source.'].map(x=>`<p>${esc(x)}</p>`).join('');
-  $('#ekey').value=store.get('ekey','')}
+  $('#credits').innerHTML=['Prize Papers transcriptions: volunteers for The National Archives (UK) on FromThePage. Contains public sector information licensed under the Open Government Licence v3.0.','Brieven als Buit and the VOC General Missives corpus: Instituut voor de Nederlandse Taal and the Huygens Institute, searched live through their public BlackLab servers.','Library of Congress: public domain transcriptions and catalogue, via the loc.gov API.','Europeana 1914–1918: texts CC BY-SA; images carry their own licences.','Internet Archive, with the New Bedford Whaling Museum and contributing libraries.','DECODE database, Uppsala University. Many cipher images are not in the public domain, so Sealed links to them rather than showing them.','Chronicling America: Library of Congress and the National Endowment for the Humanities.','Internet Archive collections: DTIC, NASA technical documents, JSTOR Early Journal Content, Biodiversity Heritage Library, Medical Heritage Library, Digital Library of India, Bitsavers, microfilm and American Libraries.','Wellcome Collection catalogue API. Smithsonian Open Access API (api.data.gov). Europeana API. OpenAlex (CC0). Wikisource (CC BY-SA). Novelty checks use Wikipedia, OpenAlex and the Google Books API.','Sealed is free and shows each archive\'s material by linking to the source.'].map(x=>`<p>${esc(x)}</p>`).join('');
+  $('#ekey').value=store.get('ekey','');$('#sikey').value=store.get('sikey','')}
 
 /* =====================================================================
    ✦ AI LAYER (optional). Runs on the user's own OpenRouter key.
@@ -811,8 +1118,8 @@ function aiClick(t){
   return false}
 
 /* ---------- routing ---------- */
-function go(v){if(!['search','ask','read','case','archives'].includes(v))v='search';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.go===v));$('#fab').hidden=v!=='search';
-  if(v==='case')renderCase();if(v==='archives'){renderArch();renderAISettings()}if(v==='ask')renderAsk();if(v==='read')renderReadings();if(location.hash!=='#'+v)setHash(v);window.scrollTo(0,0)}
+function go(v){if(!['search','scan','ask','read','case','archives'].includes(v))v='search';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.go===v));$('#fab').hidden=v!=='search';
+  if(v==='case')renderCase();if(v==='scan'){renderScanChips();renderFinds()}if(v==='archives'){renderArch();renderAISettings()}if(v==='ask')renderAsk();if(v==='read')renderReadings();if(location.hash!=='#'+v)setHash(v);window.scrollTo(0,0)}
 addEventListener('hashchange',()=>{if($('#sheet').classList.contains('on'))closeSheet();go(location.hash.slice(1))});
 
 /* ---------- events ---------- */
@@ -830,12 +1137,23 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
   if(t.dataset.pz){read(prizeItem(+t.dataset.pz,terms(cur.q)));$('#shBody').scrollTop=0;return}
   if(t.dataset.save){if(!ITEMS[t.dataset.save]){const x=caseFile.find(c=>c.key===t.dataset.save);if(x)ITEMS[x.key]={...x,snipText:x.snip}}saveToggle(t.dataset.save);return}
   if(t.hasAttribute('data-copytext')){copy(sheetText||$('#shBody').innerText);return}
+  if(t.dataset.tg){const id=t.dataset.tg;scanSet('tg',SC.tg.includes(id)?SC.tg.filter(x=>x!==id):[...SC.tg,id]);renderScanChips();return}
+  if(t.dataset.scsrc){const id=t.dataset.scsrc;scanSet('src',SC.src.includes(id)?SC.src.filter(x=>x!==id):[...SC.src,id]);renderScanChips();return}
+  if(t.dataset.novel){novelty(t.dataset.novel);return}
+  if(t.dataset.ai){const f=SC.finds.find(x=>x.key===t.dataset.ai);f&&copy(aiText(f));return}
+  if(t.dataset.jump){jumpTo(+t.dataset.jump);return}
+  if(t.hasAttribute('data-whole')){showWhole();return}
+  if(t.id==='scClear'){if(t.dataset.arm&&Date.now()-t.dataset.arm<3000){SC.finds=[];store.set('finds',[]);renderFinds()}else{t.dataset.arm=Date.now();t.textContent='Tap again to clear'}return}
   if(aiClick(t,e))return;
 });
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.note;if(!k)return;const x=caseFile.find(c=>c.key===k);if(x){x.note=e.target.value;store.set('case',caseFile)}});
 $('#copyCase').addEventListener('click',()=>copy(caseFile.map(x=>`${x.title}\n${(SRC[x.src]||{}).name||''}${x.meta?' · '+x.meta:''}\n${x.url}\n${x.snip?x.snip+'\n':''}${x.note?'Notes: '+x.note+'\n':''}`).join('\n')));
 let clearArm=0;$('#clearCase').addEventListener('click',e=>{if(Date.now()-clearArm>3000){clearArm=Date.now();e.target.textContent='Tap again to clear';setTimeout(()=>e.target.textContent='Clear all',3000);return}caseFile=[];store.set('case',caseFile);countCase();renderCase();e.target.textContent='Clear all'});
 $('#saveKey').addEventListener('click',()=>{store.set('ekey',$('#ekey').value.trim());toast('Key saved')});
+$('#saveSiKey').addEventListener('click',()=>{store.set('sikey',$('#sikey').value.trim());toast('Key saved')});
+$('#scGo').addEventListener('click',()=>{startScan().catch(e=>{console.error(e);SC.ctl=null;$('#scGo').hidden=false;$('#scStop').hidden=true;scanMsg('The scan stopped: an archive did not answer. Try again.')})});
+$('#scStop').addEventListener('click',()=>{const c=SC.ctl;if(c){c.abort();scanDone(c,'Stopped. Finds so far are below.')}});
+{const o=store.get('scanopts',null);if(o){$('#scFrom').value=o.from;$('#scTo').value=o.to;$('#scTopic').value=o.topic||'';$('#scLeast').checked=o.least!==false;$('#scDepth').value=String(o.depth||40)}}
 $('#fab').addEventListener('click',randomSeal);$('#packet').addEventListener('click',randomSeal);
 $('#shClose').addEventListener('click',closeSheet);$('#scrim').addEventListener('click',closeSheet);
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
