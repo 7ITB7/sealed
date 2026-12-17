@@ -43,6 +43,7 @@ nav.tabs button svg{width:21px;height:21px}
 nav.tabs button[aria-selected=true]{color:var(--ink);background:var(--glass2)}
 nav.tabs button[aria-selected=true] svg{color:var(--gold)}
 nav.tabs .count{display:inline-block;min-width:16px;padding:0 4px;border-radius:8px;background:var(--wax);color:#fff;font-size:10px;line-height:16px;margin-left:3px}
+@media(max-width:899px){nav.tabs button{font-size:10.5px;letter-spacing:0;padding:0 2px}}
 @media(min-width:900px){body{padding-bottom:48px}nav.tabs{position:static;display:flex;gap:2px;border-radius:16px;padding:4px;box-shadow:none;background:var(--glass)}nav.tabs button{flex-direction:row;min-height:40px;padding:0 14px;font-size:13.5px;gap:7px;border-radius:12px}nav.tabs button svg{width:17px;height:17px}}
 .view{display:none;animation:rise .45s var(--ease) both}.view.on{display:block}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -414,6 +415,7 @@ ol.ev .btn.small{min-height:34px;margin-left:6px;background:#e7e0d0;border-color
       <label>How many<select id="scDepth"><option>20</option><option selected>40</option><option>80</option><option>150</option></select></label>
     </div>
     <label class="chk"><input type="checkbox" id="scLeast" checked> Least-opened first</label>
+    <label class="chk"><input type="checkbox" id="scKeep"> Keep digging until I stop it</label>
     <div class="field"><button class="btn primary" id="scGo">Start scanning</button><button class="btn" id="scStop" hidden>Stop</button></div>
     <div class="prog" id="scProg" hidden><div class="bar"><i id="scBar"></i></div><p id="scMsg" aria-live="polite"></p></div>
     <div id="scFinds"></div>
@@ -613,7 +615,7 @@ const CATS={
   common:[[/\b(?:equations?|formulae?|logarithms?|algebra(?:ic)?|calculus|geometr(?:y|ical)|trigonometr\w*|differential|integral|square roots?|cube roots?|quadratic|cubic|arithmetic(?:al)?|demonstration|proposition)\b/gi,'mathematics word',1]]},
  tech:{name:'Technology & inventions',c:'#f4cc4f',
   strong:[
-   [/\b(?:flying|calculating|thinking|reckoning|talking|perpetual[ -]motion) machines?\b|\bperpetual motion\b|\bdifference engine\b|\banalytical engine\b|\bautomat(?:on|a)\b|\bdeath ray\b|\bair[ -]?ships?\b|\bwireless (?:power|transmission|telegraph\w*|telephon\w*)\b|\bfree energy\b|\banti[ -]?gravity\b/gi,'unusual machine',6],
+   [/\b(?:flying|calculating|thinking|reckoning|perpetual[ -]motion) machines?\b|\bperpetual motion\b|\bdifference engine\b|\banalytical engine\b|\bautomat(?:on|a)\b|\bdeath ray\b|\bair[ -]?ships?\b|\bwireless (?:power|transmission of power)\b|\banti[ -]?gravity\b/gi,'unusual machine',6],
    [/\bI (?:have|had) (?:invented|discovered|devised|constructed|contrived|perfected|built)\b|\bmy (?:invention|discovery|apparatus|machine|engine|contrivance)\b/gi,'inventor claim',7],
    [/\bsucceeded in (?:making|constructing|transmitting|flying|photographing)\b/gi,'success claim',4],
    [/\bnever (?:before|yet) (?:been )?(?:seen|known|attempted|accomplished|made|done)\b|\bno one (?:has|had) ever\b|\bwill revolutioni[sz]e\b|\bsecret of (?:making|constructing|perpetual|the (?:machine|invention|process|motion))\b|\bahead of (?:its|his) time\b/gi,'never-before claim',5],
@@ -632,19 +634,24 @@ function snippet(text,pos,len,w=150){const s=Math.max(0,pos-w),e=Math.min(text.l
 function groupRuns(text){const out=[];const re=/\S+/g;let m,run=[],kind='',len=0;
  const flush=()=>{if(run.length>=8){const a=run[0].i,b=run[run.length-1];out.push({pos:a,len:b.i+b.t.length-a,kind,n:run.length})}run=[];kind='';len=0};
  while((m=re.exec(text))){const t=m[0].replace(/[.,;:]$/,'');let k='';
-  if(/^[A-Z]{4,6}$/.test(t)&&(t.match(VOW)||[]).length/t.length<=.34)k='L';else if(/^\d{4,5}$/.test(t)&&!/^1[5-9]\d\d$/.test(t))k='D';
+  if(/^[A-Z]{4,6}$/.test(t)&&(t.match(VOW)||[]).length/t.length<=.4)k='L';else if(/^\d{4,5}$/.test(t)&&!/^1[5-9]\d\d$/.test(t))k='D';
   if(k&&(!run.length||(k===kind&&t.length===len))){run.push({i:m.index,t});kind=k;len=t.length}else{flush();if(k){run.push({i:m.index,t});kind=k;len=t.length}}}
  flush();
  /* digit tables (prices, dates) also make digit runs: keep digit runs only if the numbers do not climb in order */
- return out.filter(r=>{if(r.kind!=='D')return true;const nums=text.slice(r.pos,r.pos+r.len).match(/\d+/g).map(Number);let up=0;for(let i=1;i<nums.length;i++)if(nums[i]>nums[i-1])up++;return up/(nums.length-1)<.8&&up/(nums.length-1)>.2})}
+ return out.filter(r=>{const toks=text.slice(r.pos,r.pos+r.len).match(r.kind==='D'?/\d+/g:/[A-Z]+/g)||[];if(new Set(toks).size<toks.length*.8)return false;
+  if(r.kind==='L'){const all=toks.join('');return (all.match(VOW)||[]).length/all.length<=.3}
+  const nums=toks.map(Number);let up=0;for(let i=1;i<nums.length;i++)if(nums[i]>nums[i-1])up++;const lead=new Set(toks.map(t=>t[0])).size;
+  return up/(nums.length-1)<.8&&up/(nums.length-1)>.2&&lead>=Math.min(6,Math.ceil(toks.length*.6))})}
 /* algebra written out: x + y = z, ax2 + bx, √, ∫ */
 const ALG=/(?:\b[a-zA-Z]\d?\s*[+\-×]\s*)+[a-zA-Z]\d?\s*=\s*-?[a-zA-Z0-9]+\b|[√∫∑∞≠≈]|\b\d+\s*[x×]\s*\d+\s*=\s*\d+/g;
 /* share of real-looking words around a spot: handwriting read by machine turns into letter soup, which should not count */
+/* old arithmetic calls a zero a cypher: those are not codes */
+const ZERO=/\b(?:decimals?|figures?|places|logarithms?|units|annex\w*|prefix\w*|naught|nought|zeros?|integers?|divisors?|quotients?|multipl\w*|numeral\w*|digits?|abacus|notation)\b/i;
 function clean(text,pos){const w=text.slice(Math.max(0,pos-160),pos+160).split(/\s+/).slice(1,-1);if(w.length<8)return 1;let g=0;for(const x of w)if(/^[A-Za-z][a-z'’]{2,}[.,;:]?$/.test(x)&&/[aeiouy]/i.test(x))g++;return g/w.length}
 function analyze(text,targets,opts={}){text=String(text||'');const words=(text.match(/\S+/g)||[]).length||1;
  const all=[];
  for(const id of targets){const C=CATS[id];if(!C)continue;
-  for(const [re,label,w] of C.strong){re.lastIndex=0;let m,k=0;while((m=re.exec(text))&&k<400){k++;if(clean(text,m.index)>=.35)all.push({cat:id,label,w,pos:m.index,len:m[0].length})}}
+  for(const [re,label,w] of C.strong){re.lastIndex=0;let m,k=0;while((m=re.exec(text))&&k<400){k++;if(clean(text,m.index)<.35)continue;if(label==='cipher word'&&/^c[iy]pher/i.test(m[0])&&ZERO.test(text.slice(Math.max(0,m.index-90),m.index+90)))continue;all.push({cat:id,label,w,pos:m.index,len:m[0].length})}}
   for(const [re,label,w] of C.common){re.lastIndex=0;let m,k=0;while((m=re.exec(text))&&k<6000){k++;if(clean(text,m.index)>=.45)all.push({cat:id,label,w,pos:m.index,len:m[0].length,common:1})}}
   if(id==='codes')for(const r of groupRuns(text).slice(0,50)){const w=r.kind==='L'?18:10;all.push({cat:id,label:r.kind==='L'?`${r.n} letter groups in a row`:`${r.n} number groups in a row`,w,pos:r.pos,len:Math.min(r.len,240)})}
   if(id==='math'){ALG.lastIndex=0;let m,k=0;while((m=ALG.exec(text))&&k<3000){k++;if(clean(text,m.index)>=.45)all.push({cat:id,label:'written-out algebra',w:2,pos:m.index,len:m[0].length})}}}
@@ -681,6 +688,8 @@ const SCAN_IDS=['news','dtic','naca','ejc','bhl','med','dli','bits','film','amer
 const IA_FILTER={diary:'mediatype:texts AND (subject:diaries OR subject:diary OR subject:correspondence OR subject:letters OR subject:"personal narratives" OR subject:manuscripts)'};
 const iaFilter=id=>IA_FILTER[id]||(SRC[id]&&SRC[id].ia)||'';
 const SC={tg:store.get('tg',['codes','math','tech']),src:store.get('scansrc',['news','dtic','naca','ejc','bits','diary','prize']).filter(x=>SCAN_IDS.includes(x)),finds:store.get('finds',[]),seen:0,quiet:0,ctl:null,notext:0};
+SC.read=new Set(store.get('readkeys',[]));SC.round=0;SC.dry=0;let readT=0;
+function markRead(k){SC.read.add(k);clearTimeout(readT);readT=setTimeout(()=>{let a=[...SC.read];if(a.length>6000)a=a.slice(-6000);store.set('readkeys',a)},800)}
 const TXT=new Map();const keepTxt=(k,t)=>{TXT.set(k,t);while(TXT.size>8)TXT.delete(TXT.keys().next().value)};
 async function iaText(id,sig){const m=await getJSON(`https://archive.org/metadata/${enc(id)}/files`,sig,30000);const f=(m.result||[]).find(x=>/_djvu\.txt$/.test(x.name));if(!f)throw new Error('notext');if(+f.size>9e6)throw new Error('toobig');
   return getText(`https://archive.org/download/${enc(id)}/${f.name.split('/').map(enc).join('/')}`,sig,120000)}
@@ -693,16 +702,20 @@ const wikiPlain=w=>String(w).replace(/<ref[\s\S]*?<\/ref>/g,'').replace(/\{\{[^{
 
 /* candidates: least-opened first, only items that have a text layer */
 async function iaCandidates(id,n,sig,opts){const tq=opts.tg.map(t=>SEEDS[t].ia).join(' OR ');let q=`${iaFilter(id)} AND (${tq}) AND format:"DjVuTXT" AND date:[${opts.from}-01-01 TO ${opts.to}-12-31]`;if(opts.topic)q+=` AND (${opts.topic})`;
-  const pageAt=opts.least?Math.floor(Math.random()*3):0;
-  const d=await getJSON(`https://archive.org/advancedsearch.php?q=${enc(q)}&fl[]=identifier&fl[]=title&fl[]=date&fl[]=downloads&fl[]=creator&rows=${n}&page=${pageAt+1}${opts.least?'&sort[]=downloads+asc':''}&output=json`,sig,40000);
-  let docs=(d.response||{}).docs||[];if(!docs.length&&pageAt){const d2=await getJSON(`https://archive.org/advancedsearch.php?q=${enc(q)}&fl[]=identifier&fl[]=title&fl[]=date&fl[]=downloads&fl[]=creator&rows=${n}&page=1${opts.least?'&sort[]=downloads+asc':''}&output=json`,sig,40000);docs=(d2.response||{}).docs||[]}
+  const rows=Math.min(100,n*3);let docs=[];const tried=new Set();
+  for(let a=0;a<4&&docs.length<n;a++){let pg=opts.least?1+Math.floor(Math.random()*(3+a*3)):1+a;while(tried.has(pg))pg++;tried.add(pg);
+   const d=await getJSON(`https://archive.org/advancedsearch.php?q=${enc(q)}&fl[]=identifier&fl[]=title&fl[]=date&fl[]=downloads&fl[]=creator&rows=${rows}&page=${pg}${opts.least?'&sort[]=downloads+asc':''}&output=json`,sig,40000);
+   const got=((d.response||{}).docs||[]).filter(r=>!SC.read.has('ia:'+r.identifier)&&!docs.some(x=>x.identifier===r.identifier));docs=docs.concat(got);if(!((d.response||{}).docs||[]).length&&pg>1)continue}
+  docs=docs.slice(0,n);
   return docs.map(r=>{const t=String(first(r.title)||r.identifier).replace(/^\[|\],?$/g,'');const y=parseInt(r.date,10)||0;
    return{key:'ia:'+r.identifier,src:id,title:t,meta:[y||'',first(r.creator)].filter(Boolean).join(' · '),url:`https://archive.org/details/${enc(r.identifier)}`,thumb:`https://archive.org/services/img/${enc(r.identifier)}`,downloads:r.downloads,year:y,read:{type:'ia',id:r.identifier}}})}
 async function newsCandidates(n,sig,opts){const qs=[];opts.tg.forEach(t=>SEEDS[t].news.forEach(w=>qs.push(w)));for(let i=qs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}
   const use=qs.slice(0,Math.min(qs.length,Math.max(2,Math.ceil(n/6))));const per=Math.max(3,Math.ceil(n/use.length));const out=[];
-  await Promise.allSettled(use.map(async w=>{const q=(opts.topic?opts.topic+' ':'')+w;const sp=1+Math.floor(Math.random()*3);
-   const d=await getJSON(`https://www.loc.gov/collections/chronicling-america/?q=${enc(q)}&dates=${opts.from}/${opts.to}&fo=json&c=${per}&sp=${sp}&at=results`,sig,60000);
-   for(const r of d.results||[]){const it=newsItem(r,terms(w));if(it.read&&!out.some(x=>x.key===it.key))out.push(it)}}));
+  /* the Library of Congress turns away bursts, so ask two at a time and retry once */
+  const one=async w=>{const q=(opts.topic?opts.topic+' ':'')+w;const sp=1+Math.floor(Math.random()*(3+SC.round));const u=`https://www.loc.gov/collections/chronicling-america/?q=${enc(q)}&dates=${opts.from}/${opts.to}&fo=json&c=${per}&sp=${sp}&at=results`;
+   let d;try{d=await getJSON(u,sig,60000)}catch(e){if(sig.aborted)throw e;await new Promise(r=>setTimeout(r,2500));d=await getJSON(u,sig,60000)}
+   for(const r of d.results||[]){const it=newsItem(r,terms(w));if(it.read&&!SC.read.has(it.key)&&!out.some(x=>x.key===it.key))out.push(it)}};
+  for(let i=0;i<use.length;i+=2)await Promise.allSettled(use.slice(i,i+2).map(one));
   return out.slice(0,n)}
 function prizeCandidates(opts){const d=prize();const out=[];for(let i=0;i<d.pages.length;i++){const it=prizeItem(i,[]);it.read={type:'prize',i};out.push(it)}return out}
 
@@ -711,27 +724,28 @@ function renderScanChips(){
   $('#tgChips').innerHTML=Object.entries(TG).map(([id,c])=>`<button type="button" class="chip" style="--c:${c.c}" data-tg="${id}" aria-pressed="${SC.tg.includes(id)}"><span class="dot"></span>${esc(c.name)}</button>`).join('');
   $('#scSrc').innerHTML=SCAN_IDS.map(id=>{const s=SRC[id];return `<button type="button" class="chip" style="--c:${s.c}" data-scsrc="${id}" aria-pressed="${SC.src.includes(id)}"><span class="dot"></span>${esc(s.name)}</button>`}).join('')}
 function scanMsg(m,p){$('#scProg').hidden=false;$('#scMsg').innerHTML=m;if(p!=null)$('#scBar').style.width=Math.round(p*100)+'%'}
-async function startScan(){if(SC.ctl){SC.ctl.abort()}
+async function startScan(again){if(SC.ctl){SC.ctl.abort()}if(!again){SC.round=0;SC.dry=0}SC.round++;
   const opts={tg:SC.tg.slice(),from:Math.max(1000,parseInt($('#scFrom').value,10)||1500),to:Math.min(2030,parseInt($('#scTo').value,10)||1979),topic:$('#scTopic').value.trim().replace(/[()"]/g,' ').trim(),least:$('#scLeast').checked,depth:parseInt($('#scDepth').value,10)||40};
   if(!opts.tg.length){toast('Pick something to hunt for');return}if(!SC.src.length){toast('Pick at least one archive');return}
   store.set('scanopts',{from:opts.from,to:opts.to,topic:opts.topic,least:opts.least,depth:opts.depth});
   const ctl=new AbortController();SC.ctl=ctl;const sig=ctl.signal;SC.seen=0;SC.quiet=0;SC.notext=0;SC.pz=0;SC.runId=Date.now();
   $('#scGo').hidden=true;$('#scStop').hidden=false;scanMsg('Finding the least-opened documents…',0);
   const srcs=SC.src.slice();const live=srcs.filter(x=>x!=='prize');const per=Math.max(3,Math.ceil(opts.depth/Math.max(1,live.length)));
-  const lists=await Promise.all(srcs.map(id=>(id==='prize'?Promise.resolve(prizeCandidates(opts)):id==='news'?newsCandidates(per,sig,opts):iaCandidates(id,per,sig,opts)).catch(e=>{if(e.name!=='AbortError')console.warn(id,e);return[]})));
+  const lists=await Promise.all(srcs.map(id=>(id==='prize'?Promise.resolve(again?[]:prizeCandidates(opts)):id==='news'?newsCandidates(per,sig,opts):iaCandidates(id,per,sig,opts)).catch(e=>{if(e.name!=='AbortError')console.warn(id,e);return[]})));
   if(sig.aborted)return;
   /* Prize Papers pages are bundled, so all 885 are read right away and only the strongest join the finds */
   const pzi=srcs.indexOf('prize');if(pzi>=0){const L=lists[pzi];lists[pzi]=[];const scored=L.map(it=>({it,r:DETECT.analyze(prize().pages[it.read.i][4],opts.tg,{year:1780})})).filter(x=>x.r.score>=30).sort((a,b)=>b.r.score-a.r.score).slice(0,5);scored.forEach(x=>addFind(x.it,x.r));SC.pz=L.length}
   const queue=[];for(let i=0;queue.length<opts.depth;i++){let any=false;for(const L of lists){if(L[i]){queue.push(L[i]);any=true}}if(!any)break}
-  const have=new Set(SC.finds.map(f=>f.key));const todo=queue.filter(it=>!have.has(it.key));
-  if(!todo.length){scanDone(ctl,'Nothing new matched. Widen the years, drop the narrowing word or pick more archives.');return}
+  const have=new Set(SC.finds.map(f=>f.key));const todo=queue.filter(it=>!have.has(it.key)&&!SC.read.has(it.key));
+  if(!todo.length){SC.dry++;if($('#scKeep').checked&&SC.dry<3){SC.ctl=null;return startScan(true)}scanDone(ctl,'Nothing new matched. Widen the years, drop the narrowing word or pick more archives.');return}SC.dry=0;
   let done=0;const total=todo.length;scanMsg(`Reading ${total} documents…`,0);
   const worker=async()=>{while(todo.length&&!sig.aborted){const it=todo.shift();
-    try{scanMsg(`Reading <b>${esc(it.title.slice(0,70))}</b> · ${done+1} of ${total}`,done/total);let t;try{t=await textFor(it.read,sig)}catch(e){if(sig.aborted||/notext|toobig/.test(e.message))throw e;await new Promise(r=>setTimeout(r,1200));t=await textFor(it.read,sig)}
-     if(!t||t.length<200){SC.notext++}else{const r=DETECT.analyze(t,opts.tg,{downloads:it.downloads,year:it.year});SC.seen++;if(r.score>=25)addFind(it,r);else SC.quiet++}}
-    catch(e){if(e.name==='AbortError'&&sig.aborted)return;SC.notext++}
+    try{scanMsg(`${SC.round>1?`Round ${SC.round} · `:''}Reading <b>${esc(it.title.slice(0,70))}</b> · ${done+1} of ${total}`,done/total);let t;try{t=await textFor(it.read,sig)}catch(e){if(sig.aborted||/notext|toobig/.test(e.message))throw e;await new Promise(r=>setTimeout(r,1200));t=await textFor(it.read,sig)}
+     markRead(it.key);if(!t||t.length<200){SC.notext++}else{const r=DETECT.analyze(t,opts.tg,{downloads:it.downloads,year:it.year});SC.seen++;if(r.score>=25)addFind(it,r);else SC.quiet++}}
+    catch(e){if(e.name==='AbortError'&&sig.aborted)return;if(/notext|toobig/.test(e.message))markRead(it.key);SC.notext++}
     done++;scanMsg(`${done} of ${total} read · <b>${SC.finds.filter(f=>f.run===SC.runId).length}</b> flagged`,done/total)}};
   await Promise.all([worker(),worker(),worker()]);
+  if(!sig.aborted&&$('#scKeep').checked&&SC.ctl===ctl){scanMsg(`Round ${SC.round} done. Digging deeper…`,1);await new Promise(r=>setTimeout(r,1500));if(SC.ctl===ctl){SC.ctl=null;return startScan(true)}}
   scanDone(ctl)}
 function scanDone(ctl,msg){if(SC.ctl!==ctl)return;SC.ctl=null;$('#scGo').hidden=false;$('#scStop').hidden=true;const n=SC.finds.filter(f=>f.run===SC.runId).length;
   scanMsg(msg||`Done. Read ${SC.seen.toLocaleString()} documents${SC.pz?` plus all ${SC.pz} Prize Papers pages`:''}. Flagged <b>${n}</b>${SC.quiet?`, ${SC.quiet} were quiet`:''}${SC.notext?`, ${SC.notext} had no readable text`:''}.`,1);renderFinds()}
@@ -748,8 +762,8 @@ function findCard(f){const s=SRC[f.src]||{c:'#888',name:''};const sv=saved(f.key
    <ol class="ev">${f.ev.slice(0,3).map(e=>`<li><span class="lab" style="--k:${TG[e.cat]?TG[e.cat].c:'#888'}">${esc(e.label)}</span> ${esc(e.pre)}<mark>${esc(e.hit)}</mark>${esc(e.post)}</li>`).join('')}</ol></div><span></span>
    <div class="acts"><button class="btn" data-read="${esc(f.key)}">Read</button><button class="btn" data-novel="${esc(f.key)}">Is this new?</button><button class="btn" data-ai="${esc(f.key)}">Copy for AI</button><a class="btn" href="${esc(f.url)}" target="_blank" rel="noopener">Original ↗</a><button class="btn${sv?' saved':''}" data-save="${esc(f.key)}">${sv?'Saved':'Save'}</button></div></article>`}
 function renderFinds(){const el=$('#scFinds');SC.finds.forEach(regFind);
-  if(!SC.finds.length){el.innerHTML=`<div class="arow" style="grid-template-columns:1fr;margin-top:16px"><div><h3>No finds yet</h3><p>Start a scan. Sealed asks each archive for the documents almost nobody has opened, reads every word, and keeps the ones that score. Each find shows the exact lines that set it off.</p></div></div>`;return}
-  el.innerHTML=`<div class="fbar"><h2 class="grp" style="margin:0">Finds <span class="small">${SC.finds.length}</span></h2><button class="btn small" id="scClear">Clear finds</button></div><p class="small">Highest score first. Scores come from word patterns, not understanding, so treat them as leads. Old print read by machine has misread letters.</p><div class="cards">${SC.finds.map(findCard).join('')}</div>`}
+  if(!SC.finds.length){el.innerHTML=(SC.read.size?`<p class="small" style="margin-top:18px">${SC.read.size.toLocaleString()} documents read so far, nothing flagged yet.</p>`:'')+`<div class="arow" style="grid-template-columns:1fr;margin-top:16px"><div><h3>No finds yet</h3><p>Start a scan. Sealed asks each archive for the documents almost nobody has opened, reads every word, and keeps the ones that score. Each find shows the exact lines that set it off.</p></div></div>`;return}
+  el.innerHTML=`<div class="fbar"><h2 class="grp" style="margin:0">Finds <span class="small">${SC.finds.length}</span></h2><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn small" id="scCopyAll">Copy all</button><button class="btn small" id="scClear">Clear finds</button></span></div><p class="small">${SC.read.size.toLocaleString()} documents read so far. Sealed skips them next time. <button class="btn small" id="scForget">Forget</button></p><p class="small">Highest score first. Scores come from word patterns, not understanding, so treat them as leads. Old print read by machine has misread letters.</p><div class="cards">${SC.finds.map(findCard).join('')}</div>`}
 
 /* reader view for a find: the flagged lines first, then the text around the best spot */
 function markAt(text,hits,off=0){let out='',i=0;const hs=hits.filter(h=>h.pos>=off&&h.pos<off+text.length).sort((a,b)=>a.pos-b.pos);for(const h of hs){const a=h.pos-off;if(a<i)continue;out+=esc(text.slice(i,a))+`<mark>${esc(text.slice(a,a+h.len))}</mark>`;i=a+h.len}return out+esc(text.slice(i))}
@@ -772,19 +786,25 @@ function bestPhrase(e){if(/groups in a row/.test(e.label))return e.hit.split(/\s
   let ph=best?best.w.filter(ok).slice(0,8).join(' '):e.hit;if(ph.split(' ').length<4)ph=e.hit;return ph}
 async function novelty(key){const f=SC.finds.find(x=>x.key===key)||ITEMS[key];if(!f)return;const e=(f.ev||[])[0];const ph=e?bestPhrase(e):f.title;
   ITEMS[key]=ITEMS[key]||f;$('#sheet').dataset.key=key;$('#shTitle').textContent='Is this new?';$('#shMeta').textContent=f.title;sheetText='';
-  $('#shBody').innerHTML=`<p class="ctx">Sealed searches for the exact words in Wikipedia, scholarly papers and Google Books. No hits anywhere means nobody seems to have quoted it, which makes it worth a closer look. Old text read by machine can have misread words, so fix the phrase if it looks wrong.</p>
+  $('#shBody').innerHTML=`<p class="ctx">Sealed searches for the exact words in Wikipedia, scholarly papers, millions of scanned books, old newspapers and Google Books. No hits anywhere means nobody seems to have quoted it, which makes it worth a closer look. Old text read by machine can have misread words, so fix the phrase if it looks wrong.</p>
    <form class="search" id="nvForm" style="margin:0 0 12px"><label class="sr" for="nvQ">Exact phrase</label><input id="nvQ" value="${esc(ph)}"><button class="btn primary" type="submit">Check</button></form><div id="nvOut"></div>`;
   $('#shFoot').innerHTML=`<span class="sp"></span><button class="btn" data-read="${esc(key)}">Back to the text</button>`;openSheet();
   $('#nvForm').addEventListener('submit',ev=>{ev.preventDefault();runNovel($('#nvQ').value.trim())});runNovel(ph)}
-async function runNovel(ph){if(!ph)return;const out=$('#nvOut');const qq=`"${ph}"`;out.innerHTML='<div class="state" style="margin:6px 0"><span class="spin" style="--c:#d93a2f"></span>Checking…</div>';
+async function runNovel(ph){if(!ph)return;const out=$('#nvOut');const qq=`"${ph}"`;out.innerHTML='<div class="state" style="margin:6px 0"><span class="spin" style="--c:#d93a2f"></span>Checking five places…</div>';
+  const f=SC.finds.find(x=>x.key===$('#sheet').dataset.key)||{};const selfIA=f.read&&f.read.type==='ia'?f.read.id:'';const selfNews=f.src==='news';
   const checks=[
    ['Wikipedia',getJSON(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${enc(qq)}&srlimit=3&format=json&origin=*`,null,20000).then(d=>({n:((d.query||{}).searchinfo||{}).totalhits||0,top:((d.query||{}).search||[]).map(x=>[x.title,`https://en.wikipedia.org/wiki/${enc(x.title.replace(/ /g,'_'))}`])})),`https://en.wikipedia.org/w/index.php?search=${enc(qq)}`],
    ['Scholarly papers',getJSON(`https://api.openalex.org/works?search=${enc(qq)}&per_page=3&select=id,title,publication_year`,null,20000).then(d=>({n:(d.meta||{}).count||0,top:(d.results||[]).map(x=>[`${x.title} (${x.publication_year})`,x.id])})),`https://scholar.google.com/scholar?q=${enc(qq)}`],
+   ['Scanned books',getJSON(`https://archive.org/services/search/beta/page_production/?service_backend=fts&user_query=${enc(qq)}&hits_per_page=4`,null,30000).then(d=>{const h=(((d.response||{}).body||{}).hits)||{};let hits=(h.hits||[]).map(x=>x.fields||{});let n=h.total||0;if(selfIA&&hits.some(x=>x.identifier===selfIA)){n--;hits=hits.filter(x=>x.identifier!==selfIA)}return{n:Math.max(0,n),top:hits.slice(0,3).map(x=>[`${first(x.title)||x.identifier}${x.year?' ('+x.year+')':''}`,`https://archive.org/details/${enc(x.identifier)}`])}}),`https://archive.org/search?query=${enc(qq)}&sin=TXT`],
+   ['Old newspapers',getJSON(`https://www.loc.gov/collections/chronicling-america/?q=${enc(qq)}&fo=json&c=3&at=results,pagination`,null,40000).then(d=>{let n=(d.pagination||{}).of||0;if(selfNews)n--;return{n:Math.max(0,n),top:(d.results||[]).slice(0,3).map(r=>[`${tcase(String(first(r.partof_title)||'Newspaper').replace(/\s+\d{4}-\d{4}$/,''))}, ${r.date}`,String(r.url||r.id||'').replace(/^http:/,'https:')])}}),`https://www.loc.gov/collections/chronicling-america/?q=${enc(qq)}`],
    ['Google Books',getJSON(`https://www.googleapis.com/books/v1/volumes?q=${enc(qq)}&maxResults=3`,null,20000).then(d=>({n:d.totalItems||0,top:(d.items||[]).map(x=>[`${(x.volumeInfo||{}).title||'Book'}${(x.volumeInfo||{}).publishedDate?' ('+String(x.volumeInfo.publishedDate).slice(0,4)+')':''}`,(x.volumeInfo||{}).infoLink||''])})),`https://www.google.com/search?tbm=bks&q=${enc(qq)}`]];
-  const res=await Promise.all(checks.map(([name,p,link])=>p.then(r=>({name,link,...r}),()=>({name,link,err:1}))));
-  const known=res.filter(r=>!r.err).reduce((a,r)=>a+r.n,0);const failed=res.every(r=>r.err);const part=res.filter(r=>r.err).length;
-  const verdict=failed?'The checks could not be reached. Try the links below.':known===0?(part?`<b>No hits</b> in the ${3-part} check${3-part==1?'':'s'} that answered. Try the others with the links below before you call it new.`:'<b>No hits anywhere.</b> Nobody seems to have quoted these words. Worth a closer look.'):known<=3?'<b>A few hits.</b> Open them: Google Books often finds the same document you are reading, which does not count.':'<b>Already out there.</b> These words show up in other places. Check whether they talk about this document.';
-  out.innerHTML=`<p class="ctx" style="background:${failed?'#e3e8dd':known===0?'#d9f2c9':known<=3?'#f6e7bd':'#f4d6d0'}">${verdict}</p>${res.map(r=>`<div class="nv"><h3>${esc(r.name)} <span class="small" style="color:#53615b">${r.err?'did not answer':r.n.toLocaleString()+' hit'+(r.n==1?'':'s')}</span></h3>${(r.top||[]).length?`<ul>${r.top.map(([t,u])=>`<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</li>`).join('')}</ul>`:''}<a class="small" href="${esc(r.link)}" target="_blank" rel="noopener">Search it yourself ↗</a></div>`).join('')}<div class="nv"><h3>Internet Archive full text</h3><a class="small" href="https://archive.org/search?query=${enc(qq)}&sin=TXT" target="_blank" rel="noopener">Search every scanned book ↗</a></div>`}
+  const res=checks.map(([name,,link])=>({name,link,wait:1}));const paint=()=>{const pend=res.filter(r=>r.wait).length;const ok=res.filter(r=>!r.err&&!r.wait);const known=ok.reduce((a,r)=>a+r.n,0);
+   const v=pend?`<b>Checking…</b> ${res.length-pend} of ${res.length} answered${known?`, ${known.toLocaleString()} hit${known==1?'':'s'} so far`:''}.`:verdictFor(res);
+   out.innerHTML=`<p class="ctx" style="background:${pend?'#e7e0d0':v.c}">${pend?v:v.t}</p>${res.map(r=>`<div class="nv"><h3>${esc(r.name)} <span class="small" style="color:var(--paperMute)">${r.wait?'checking…':r.err?'busy, try the link':r.n.toLocaleString()+' hit'+(r.n==1?'':'s')}</span></h3>${(r.top||[]).length?`<ul>${r.top.map(([t,u])=>`<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</li>`).join('')}</ul>`:''}<a class="small" href="${esc(r.link)}" target="_blank" rel="noopener">Search it yourself ↗</a></div>`).join('')}`};
+  paint();await Promise.all(checks.map(([,p],i)=>p.then(r=>{Object.assign(res[i],r,{wait:0})},()=>{Object.assign(res[i],{err:1,wait:0})}).then(()=>{if($('#nvOut')===out)paint()})))}
+function verdictFor(res){const ok=res.filter(r=>!r.err);const known=ok.reduce((a,r)=>a+r.n,0);const failed=!ok.length;const part=res.length-ok.length;
+  const t=failed?'The checks could not be reached. Try the links below.':known===0?(part?`<b>No hits</b> in the ${ok.length} places that answered. Try the others with the links below before you call it new.`:'<b>No hits anywhere.</b> Nobody seems to have quoted these words. Worth a closer look.'):known<=3?'<b>A few hits.</b> Open them and check whether they are about this same document.':'<b>Already out there.</b> These words show up elsewhere. That can still be useful: it tells you how far the story spread.';
+  return{t,c:failed?'#e7e0d0':known===0?'#d9f2c9':known<=3?'#f6e7bd':'#f4d6d0'}}
 function aiText(f){const s=SRC[f.src]||{name:''};return `I found this in a barely-read archive document.\nTitle: ${f.title}\nArchive: ${s.name}${f.meta?'\nDetails: '+f.meta:''}\nLink: ${f.url}${f.downloads!=null?`\nOpened ${f.downloads} times on the Internet Archive.`:''}\n\nWhat my scanner flagged:\n${(f.ev||[]).map(e=>`- [${TG[e.cat]?TG[e.cat].name:e.cat}: ${e.label}] …${e.pre}${e.hit}${e.post}…`).join('\n')}\n\nIs there anything historically or scientifically significant here (codes, mathematics, technology ahead of its time)? Is it already known or published? The text was read by machine from old scans, so expect misread letters. What should I check next?`}
 
 
@@ -1143,6 +1163,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
   if(t.dataset.ai){const f=SC.finds.find(x=>x.key===t.dataset.ai);f&&copy(aiText(f));return}
   if(t.dataset.jump){jumpTo(+t.dataset.jump);return}
   if(t.hasAttribute('data-whole')){showWhole();return}
+  if(t.id==='scCopyAll'){copy(SC.finds.map(f=>aiText(f).split('\n\nIs there anything')[0]).join('\n\n----\n\n'));return}
+  if(t.id==='scForget'){if(t.dataset.arm&&Date.now()-t.dataset.arm<3000){SC.read=new Set();store.set('readkeys',[]);renderFinds();toast('Sealed will read them again')}else{t.dataset.arm=Date.now();t.textContent='Tap again'}return}
   if(t.id==='scClear'){if(t.dataset.arm&&Date.now()-t.dataset.arm<3000){SC.finds=[];store.set('finds',[]);renderFinds()}else{t.dataset.arm=Date.now();t.textContent='Tap again to clear'}return}
   if(aiClick(t,e))return;
 });
@@ -1151,7 +1173,7 @@ $('#copyCase').addEventListener('click',()=>copy(caseFile.map(x=>`${x.title}\n${
 let clearArm=0;$('#clearCase').addEventListener('click',e=>{if(Date.now()-clearArm>3000){clearArm=Date.now();e.target.textContent='Tap again to clear';setTimeout(()=>e.target.textContent='Clear all',3000);return}caseFile=[];store.set('case',caseFile);countCase();renderCase();e.target.textContent='Clear all'});
 $('#saveKey').addEventListener('click',()=>{store.set('ekey',$('#ekey').value.trim());toast('Key saved')});
 $('#saveSiKey').addEventListener('click',()=>{store.set('sikey',$('#sikey').value.trim());toast('Key saved')});
-$('#scGo').addEventListener('click',()=>{startScan().catch(e=>{console.error(e);SC.ctl=null;$('#scGo').hidden=false;$('#scStop').hidden=true;scanMsg('The scan stopped: an archive did not answer. Try again.')})});
+$('#scGo').addEventListener('click',()=>{startScan(false).catch(e=>{console.error(e);SC.ctl=null;$('#scGo').hidden=false;$('#scStop').hidden=true;scanMsg('The scan stopped: an archive did not answer. Try again.')})});
 $('#scStop').addEventListener('click',()=>{const c=SC.ctl;if(c){c.abort();scanDone(c,'Stopped. Finds so far are below.')}});
 {const o=store.get('scanopts',null);if(o){$('#scFrom').value=o.from;$('#scTo').value=o.to;$('#scTopic').value=o.topic||'';$('#scLeast').checked=o.least!==false;$('#scDepth').value=String(o.depth||40)}}
 $('#fab').addEventListener('click',randomSeal);$('#packet').addEventListener('click',randomSeal);

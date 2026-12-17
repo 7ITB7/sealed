@@ -39,7 +39,7 @@ The Scanner asks the archives for their least-opened documents (the Internet Arc
 - **Technology and inventions**: inventors' claims, unusual machines, "never before" claims
 - **Strange science**: strange lights, fireballs, mysterious airships
 
-Each document is scored on its best 4,000-character stretch, so one remarkable page in a thick book still counts. Every find shows the lines that set it off, a reader that jumps to them, **Is this new?** (checks the exact words against Wikipedia, OpenAlex and Google Books) and **Copy for AI** (a ready-made prompt for any AI). No AI is needed to run it.
+Each document is scored on its best 4,000-character stretch, so one remarkable page in a thick book still counts. Every find shows the lines that set it off, a reader that jumps to them, **Is this new?** (checks the exact words against Wikipedia, OpenAlex, the Internet Archive's full text, Chronicling America and Google Books) and **Copy for AI** (a ready-made prompt for any AI). No AI is needed to run it.
 
 ## AI features (optional)
 
